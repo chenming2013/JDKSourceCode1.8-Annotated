@@ -1260,7 +1260,7 @@ public class ArrayList<E> extends AbstractList<E>
      *
      * <p>
      * ArrayList.subList(fromIndex, toIndex) 返回的是原列表中一段范围的视图（view），不是一份独立的新列表。
-     * 对视图的修改会影响原列表,并且不建议对原列表进行结构性修改,因为修改原列表,导致在操作子列表的时候可能抛出ConcurrentModificationException
+     * 对视图的修改会影响原列表,并且不建议对原列表进行结构性修改,因为修改原列表的结构,导致在操作子列表的时候可能抛出ConcurrentModificationException
      * </p>
      *
      * @throws IndexOutOfBoundsException {@inheritDoc}
