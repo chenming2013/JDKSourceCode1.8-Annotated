@@ -781,7 +781,7 @@ public class ArrayList<E> extends AbstractList<E>
         int numNew = a.length;
         // 扩容至size + numNew
         ensureCapacityInternal(size + numNew);  // Increments modCount
-        // 将a的第0位开始拷贝至elementData的size位开始，拷贝长度为numNew
+        // 将a从第0位开始拷贝至elementData的size位开始(在这个操作之前,elementData数组已经扩容了,新扩容的位置为:[size,size+numNew))，拷贝长度为numNew
         System.arraycopy(a, 0, elementData, size, numNew);
         // 将size增加numNew
         size += numNew;
@@ -816,7 +816,7 @@ public class ArrayList<E> extends AbstractList<E>
         int numMoved = size - index;
         if (numMoved > 0) {
             // 假如c要插入的位置(index)在ArrayList的中间,因为已经在上面的代码(ensureCapacityInternal)中将ArrayList的数组确保了容量
-            // 所以这一句就是将ArrayList中数组从index位置的元素复制到(index+numNew)的位置,么从index到index+numNew位置就是为了c中的元素留位置
+            // 所以这一句就是将ArrayList中数组从index位置开始的元素复制到(index+numNew)的位置,么从index到index+numNew位置就是为了c中的元素留位置
             System.arraycopy(elementData, index, elementData, index + numNew, numMoved);
         }
         // 将c中的元素复制到ArrayList中从index到index+numNew的位置
@@ -895,7 +895,7 @@ public class ArrayList<E> extends AbstractList<E>
      *
      * <p>
      * 从此列表中移除所有包含在指定集合中的元素。
-     * 说人话就是: 如果指定集合c中的元素在当前对象ArrayList中也存在,那么就删除当前赌侠你给ArrayList中的这个元素
+     * 说人话就是: 如果指定集合c中的元素在当前对象ArrayList中也存在,那么就删除对象ArrayList中的这个元素
      * </p>
      *
      * @param c 包含要从此列表中移除的元素的集合
@@ -985,8 +985,8 @@ public class ArrayList<E> extends AbstractList<E>
             // 防止抛出异常导致上面r的右移过程没完成
             /*
                 这段代码主要处理 c.contains(...) 在遍历过程中抛出异常的情况。
-                正常遍历结束时 r == size，不会进入这段逻辑。若在 r 位置发生异常，r 及其之后的元素还没处理；之前保留的元素已经紧凑地写到 [0, w)。因此这里把未处理的后缀 [r, size) 搬到 w 后面，避免异常导致这些元素丢失，然后用 w += size - r 更新保留元素总数。后续代码会清空尾部并更新 size，之后异常仍会继续抛出。
-                例如 size=6、r=3、w=2 时，前面处理后留下两个元素；这段代码把原索引 3..5 的元素复制到 2..4，将 w 更新为 5，于是列表保持有效，包含已处理后保留的元素和未处理的元素。
+                正常遍历结束时 r == size，不会进入这段逻辑。若在 r 位置发生异常，r 及其之后的元素还没处理；之前保留的元素已经紧凑地写到 [0, w)。因此这里把未处理的后缀 [r, size) 搬到 w 后面, 避免异常导致这些元素丢失, 然后用 w += size - r 更新保留元素总数。后续代码会清空尾部并更新 size, 之后异常仍会继续抛出。
+                例如 size=6、r=3、w=2 时，前面处理后留下两个元素; 这段代码把原索引 3..5 的元素复制到 2..4，将 w 更新为 5, 于是列表保持有效, 包含已处理后保留的元素和未处理的元素。
              */
             if (r != size) {
                 // 将r未右移完成的位置的元素赋值给w右边位置的元素
@@ -1103,7 +1103,15 @@ public class ArrayList<E> extends AbstractList<E>
      */
     private class Itr implements Iterator<E> {
         int cursor;       //游标，下一个元素的索引，默认初始化为0
-        int lastRet = -1; //上次访问的元素的位置
+        /**
+         * 上次访问的元素的位置
+         * Iterator接口要求不能连续执行多次remove操作,所以就有这样一个表明
+         *  1) 当我们在正在执行遍历操作的时候,lastRet表示的就是上一次返回的元素的下标
+         *  2) 当我们执行了remove操作:
+         *      2.1) 会先检查lastRet是否为-1,如果为-1就抛出异常IllegalStateException; 如果不为-1, 就执行正常的删除操作;
+         *      2.2) 然后会将lastRet置为-1,
+         */
+        int lastRet = -1;
         int expectedModCount = modCount;//迭代过程不运行修改数组，否则就抛出异常
 
         //是否还有下一个
@@ -1194,6 +1202,12 @@ public class ArrayList<E> extends AbstractList<E>
         @SuppressWarnings("unchecked")
         public E previous() {
             checkForComodification();
+            /**
+             * 注意: 这里看起来先把cursor-1赋值给了 i, 然后又把 i 赋值给了 cursor, 好像可以直接使用 cursor--, 而后使用 cursor 进行操作
+             *       但是这里是不能这样操作的,因为如果直接使用cursor--,那么cursor的值就已经被减了,后面会对下标进行校验,如果校验不通过是会抛出异常的,
+             *       但此时我们早已将cursor减1了,这就不对了。
+             *       这里的做法是使用i进行试探,如果i通过了校验,之后就可以把i赋值给cursor
+             */
             int i = cursor - 1;
             if (i < 0)
                 throw new NoSuchElementException();
@@ -1204,6 +1218,9 @@ public class ArrayList<E> extends AbstractList<E>
             return (E) elementData[lastRet = i];
         }
 
+        /**
+         * 设置的是上一个返回的位置的元素
+         */
         public void set(E e) {
             if (lastRet < 0)
                 throw new IllegalStateException();
@@ -1261,6 +1278,18 @@ public class ArrayList<E> extends AbstractList<E>
      * <p>
      * ArrayList.subList(fromIndex, toIndex) 返回的是原列表中一段范围的视图（view），不是一份独立的新列表。
      * 对视图的修改会影响原列表,并且不建议对原列表进行结构性修改,因为修改原列表的结构,导致在操作子列表的时候可能抛出ConcurrentModificationException
+     * </p>
+     *
+     * <p>
+     * 返回此列表中指定 fromIndex（包含）到 toIndex（不包含）之间部分的视图。（如果 fromIndex 和 toIndex 相等，则返回的列表为空。）返回的列表由此列表支持，因此返回列表中的非结构性更改会反映在此列表中，反之亦然。返回的列表支持所有可选的列表操作。
+     * </p>
+     * <p>
+     * 该方法消除了对显式范围操作（类似于数组中常见的操作）的需求。任何期望接收列表的操作都可以通过传入子列表视图（而非整个列表）来作为范围操作使用。例如，以下惯用写法可从列表中移除指定范围的元素:
+     *       list. subList(from, to).clear();
+     * 类似的惯用写法也可用于 indexOf(Object) 和 lastIndexOf(Object)，并且 Collections 类中的所有算法均可应用于子列表。
+     * </p>
+     * <p>
+     * 如果底层列表（即此列表）通过除返回列表之外的任何方式进行了结构性修改，则此方法返回的列表的语义将变得未定义。（结构性修改是指改变此列表大小的操作，或以其他可能使正在进行的迭代产生不正确结果的方式干扰列表的操作。）
      * </p>
      *
      * @throws IndexOutOfBoundsException {@inheritDoc}
@@ -1551,6 +1580,13 @@ public class ArrayList<E> extends AbstractList<E>
      * {@link Spliterator#SUBSIZED}, and {@link Spliterator#ORDERED}.
      * Overriding implementations should document the reporting of additional
      * characteristic values.
+     *
+     * <p>
+     * 在此列表的元素上创建一个延迟绑定且快速失败的 Spliterator。
+     * </p>
+     * <p>
+     * 该 Spliterator 报告具有以下特性：Spliterator.SIZED、Spliterator.SUBSIZED 和 Spliterator.ORDERED。重写实现时，应文档化说明是否报告了其他额外的特性值
+     * </p>
      *
      * @return a {@code Spliterator} over the elements in this list
      * @since 1.8

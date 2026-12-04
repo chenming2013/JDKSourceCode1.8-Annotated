@@ -74,7 +74,7 @@ package java.util;
  *
  * <p>
  * 使用时记住:
- *  1. 光标位于元素之间；next() 和 previous() 才会移动它。
+ *  1. 光标位于元素之间, next() 和 previous() 才会移动它。
  *  2. remove() 和 set() 操作的是最近一次返回的元素。
  *  3. add() 在光标处插入，并使新元素位于光标左侧。
  *  4. 修改方法是可选操作；若具体迭代器不支持，会抛出 UnsupportedOperationException。
