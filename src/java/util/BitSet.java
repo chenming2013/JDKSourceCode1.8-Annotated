@@ -57,6 +57,22 @@ import java.util.stream.StreamSupport;
  * <p>A {@code BitSet} is not safe for multithreaded use without
  * external synchronization.
  *
+ * <p>
+ * 该类实现了一个按需增长的位向量。位集合的每个组件都有一个布尔值。BitSet 的各个位由非负整数索引。可以检查、设置或清除单个索引位。
+ * 一个 BitSet 可以通过逻辑与、逻辑或以及逻辑异或操作来修改另一个 BitSet 的内容。
+ * </p>
+ * <p>
+ * 默认情况下，集合中的所有位最初都具有 false 值。
+ * </p>
+ * <p>
+ * 每个位集合都有一个当前大小，即当前位集合中正在使用的位数。请注意，大小与位集合的实现有关，因此可能随实现而变化。位集合的长度与位集合的逻辑长度相关，并且定义与实现无关。
+ * </p>
+ * <p>
+ * 除非另有说明，将 null 参数传递给 BitSet 中的任何方法都将导致 NullPointerException。
+ * </p>
+ * <p>
+ * 如果没有外部同步，BitSet 在多线程使用中是不安全的
+ * </p>
  * @author  Arthur van Hoff
  * @author  Michael McCloskey
  * @author  Martin Buchholz
@@ -67,9 +83,16 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * BitSets are packed into arrays of "words."  Currently a word is
      * a long, which consists of 64 bits, requiring 6 address bits.
      * The choice of word size is determined purely by performance concerns.
+     *
+     * BitSet内部用long[] word存位,每个long有64位, ADDRESS_BITS_PER_WORD字段定义一个bit在words数组中属于哪一个long,需要右移多少位,因为2^6=64(正好是一个long的二进制位数)
+     * 举一个例子, set(232)是对BitSet中下标为232位置的元素设置为1,那么232这个下标属于第几个long呢？
+     * 我们当然可以使用 232/64 这样来做除法,但是除法运算的效率要低一些,所以Java选择使用位移来做运算 232 >> 6(ADDRESS_BITS_PER_WORD), 即将232右移6位, 也就相当于 232/64 了
      */
     private final static int ADDRESS_BITS_PER_WORD = 6;
+    // 一个word占多少bit位,这里就是64个二进制位
     private final static int BITS_PER_WORD = 1 << ADDRESS_BITS_PER_WORD;
+    // 掩码, 值为63, 使用掩码做与运算(&)会很高效
+    // 比如索引232, 232 >> 6 得到3, 232 & 63 得到 40, 所以它位于words[3]的第40位。
     private final static int BIT_INDEX_MASK = BITS_PER_WORD - 1;
 
     /* Used to shift left or right for a partial word mask */
@@ -107,6 +130,7 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Given a bit index, return word index containing it.
+     * 给定一个位索引，返回这个位索引在数组中哪一个long中, 计算方法就是 bitIndex / 64
      */
     private static int wordIndex(int bitIndex) {
         return bitIndex >> ADDRESS_BITS_PER_WORD;
@@ -114,6 +138,7 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Every public method must preserve these invariants.
+     * 每个公共方法都必须保持这些不变量
      */
     private void checkInvariants() {
         assert(wordsInUse == 0 || words[wordsInUse - 1] != 0);
