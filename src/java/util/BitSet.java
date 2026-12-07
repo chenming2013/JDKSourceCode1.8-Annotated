@@ -73,6 +73,27 @@ import java.util.stream.StreamSupport;
  * <p>
  * 如果没有外部同步，BitSet 在多线程使用中是不安全的
  * </p>
+ *
+ * <p>
+ * 这里大致说一下BitSet的作用:
+ *   BitSet作用就是位图, 能够大大降低内存的使用. BitSet就是一个二进制(bit)位的数组, 数组中每一个元素只能存0或者1(这就是二进制位)。
+ *   举个例子, 如果要对10亿个手机号进行去重, 我们会怎么做呢?
+ *   注: 因为手机号第一位都是1, 所以可以不用保存, 只保存后10位就可以
+ *   a) 使用long[]数组存每一个手机号?
+ *      两个缺陷:
+ *      1) 每一个long占用8字节, 10亿个手机号占用的内存是 8byte * 10_0000_0000 = 8byte * 10_0000_0000 / 1024 / 1024 ≈ 7,629M, 也就是需要7.6G的内存, 这能忍受?
+ *      2) long[]数组存下了所有手机号后, 如果要判断一个号码存不存在怎么处理? 遍历long[]数组中10亿个元素,一一进行比对? 这能忍受?
+ *   b) 使用String[]数组存每一个手机号?
+ *      两个缺陷:
+ *      1) 每一个String占用的内存更大,需要10个字节才能存一个手机号(第一位的1不用存), 10亿个手机号占用的内存是 10byte * 10_0000_0000 = 10byte * 10_0000_0000 / 1024 / 1024 ≈ 9536M, 也就是需要9.5G的内存, 这能忍受?
+ *      2) String[]数组存下了所有手机号后, 如果要判断一个号码存不存在怎么处理? 遍历String[]数组中10亿个元素,一一进行比对? 这能忍受?
+ *   c) 使用BitSet?
+ *      因为手机号第一位的1不用存, 所以只需要存的是10位数字, 最大就是9999999999, 所以我们BitSet中设置100亿个bit位, 当我们存入一个手机号的时候,
+ *      假如是 18311112222 这个手机号, 我们就在BitSet中索引下标为 8311112222 这个位置设置为1, 此时可以看出来我们是用索引下标来表示元素, 索引下标位置的内存为0或者1表示是/否的两种可能
+ *      我们看一下两个问题是如何解决的:
+ *      1) 内存占用问题: 100亿个bit = 100_0000_0000 / 8 / 1024 / 1024 ≈ 1192M, 也就是只需要1.2G的内存, 相比于前面两种方式节省了大量的内存
+ *      2) 查找的问题: 现在有一个手机号要进行查找, 我们直接拿着这个手机号作为索引到bit数组中进行查找, 只需要1次查找, 不需要进行10依次, 效率飞跃
+ * </p>
  * @author  Arthur van Hoff
  * @author  Michael McCloskey
  * @author  Martin Buchholz
@@ -96,6 +117,7 @@ public class BitSet implements Cloneable, java.io.Serializable {
     private final static int BIT_INDEX_MASK = BITS_PER_WORD - 1;
 
     /* Used to shift left or right for a partial word mask */
+    // long的全1掩码,用于按位运算
     private static final long WORD_MASK = 0xffffffffffffffffL;
 
     /**
@@ -104,6 +126,10 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * The bits in this BitSet.  The ith bit is stored in bits[i/64] at
      * bit position i % 64 (where bit position 0 refers to the least
      * significant bit and 63 refers to the most significant bit).
+     *
+     * <p>
+     * 该 BitSet 中的各个位。第 i 位存储在 bits[i/64] 的第 i % 64 个位位置上（其中位位置 0 指最低有效位，63 指最高有效位）
+     * </p>
      */
     private static final ObjectStreamField[] serialPersistentFields = {
         new ObjectStreamField("bits", long[].class),
@@ -111,17 +137,36 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * The internal field corresponding to the serialField "bits".
+     *
+     * <p>
+     * 与 serialField “bits” 对应的内部字段
+     * 真正存储bit的数组, 因为Java中没有bit这个数据类型, 所以Java使用long[]数组, 唯一的区别就是一个long表示64bit
+     * 当然也可以使用byte[]、int[]数组等, 只不过Java选择了long[]数组
+     * </p>
      */
     private long[] words;
 
     /**
      * The number of words in the logical size of this BitSet.
+     *
+     * 已使用的words数组中的"逻辑字数"（不一定等于words.length）
+     * 打个比方, 我们新建了一个BitSet, words是100个元素的数组, 那么words.length就是100, 但是我们只使用了前10个元素, 那么wordsInUse就是10
+     *
+     * 假如有如下数组:
+     *  [10, 31313, 0, 0, 390, 0, 0, 0, 0, 0]
+     *  根据recalculateWordsInUse()方法, 从后往前找到第一个非0的元素, 那么wordsInUse就是5, 因为第5个元素390是最后一个非0的元素, 所以wordsInUse就是5
      */
     private transient int wordsInUse = 0;
 
     /**
      * Whether the size of "words" is user-specified.  If so, we assume
      * the user knows what he's doing and try harder to preserve it.
+     *
+     * ‌“words”的大小是否由用户指定。如果是，我们假定用户清楚自己在做什么，并更努力地保留它
+     *
+     * 标记words数组的大小是否由用户指定（影响自动扩容策略）
+     * false: 不是用户指定的
+     * true: 是用户指定的
      */
     private transient boolean sizeIsSticky = false;
 
@@ -130,7 +175,7 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Given a bit index, return word index containing it.
-     * 给定一个位索引，返回这个位索引在数组中哪一个long中, 计算方法就是 bitIndex / 64
+     * 计算bitIndex所在的word数组下标, 给定一个位索引，返回这个位索引在数组中哪一个long中, 计算方法就是 bitIndex / 64
      */
     private static int wordIndex(int bitIndex) {
         return bitIndex >> ADDRESS_BITS_PER_WORD;
@@ -141,8 +186,11 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * 每个公共方法都必须保持这些不变量
      */
     private void checkInvariants() {
+        // 要么没有在用的word(wordsInUse); 如果有在用的word，最后一个在用的word不能为0（否则应该缩减wordsInUse）
         assert(wordsInUse == 0 || words[wordsInUse - 1] != 0);
+        // wordsInUse必须在合法范围[0, words.length]内
         assert(wordsInUse >= 0 && wordsInUse <= words.length);
+        // 如果words全部被使用了,那么wordInUse=words.length; 如果word没有全部被使用, wordsInUse之后的第一个word必须为0（保证未使用区域干净）
         assert(wordsInUse == words.length || words[wordsInUse] == 0);
     }
 
@@ -150,19 +198,30 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * Sets the field wordsInUse to the logical size in words of the bit set.
      * WARNING:This method assumes that the number of words actually in use is
      * less than or equal to the current value of wordsInUse!
+     *
+     * <p>
+     * 将 wordsInUse 字段设置为该位集（bit set）以字（word）为单位的逻辑大小
+     * 警告: 此方法假设实际使用的字数量小于或等于 wordsInUse 的当前值！
+     *
+     * 用途： 当执行clear、andNot等操作后，高位或许变成全0，需收缩逻辑大小。
+     * </p>
      */
     private void recalculateWordsInUse() {
         // Traverse the bitset until a used word is found
+        // 从后往前遍历位集，直到找到一个已使用的字（word）
+        // 假如有一个数组: [10, 31313, 0, 0, 390, 0, 0, 0, 0, 0], 那么wordsInUse就是5, 因为第5个元素390是最后一个非0的元素, 所以wordsInUse就是5
         int i;
         for (i = wordsInUse-1; i >= 0; i--)
             if (words[i] != 0)
                 break;
 
-        wordsInUse = i+1; // The new logical size
+        wordsInUse = i+1; // The new logical size 新的逻辑大小
     }
 
     /**
      * Creates a new bit set. All bits are initially {@code false}.
+     *
+     * 创建一个新的bit set, 所有的bits都设置为false(0)
      */
     public BitSet() {
         initWords(BITS_PER_WORD);
@@ -187,13 +246,30 @@ public class BitSet implements Cloneable, java.io.Serializable {
         sizeIsSticky = true;
     }
 
+    /**
+     * 初始化words数组, 计算words数组的长度, 并创建words数组
+     * @param nbits 需要表示的bit位数
+     */
     private void initWords(int nbits) {
+        // 这里之所以要先nbits-1,是为了保证nbits是能被64整除时,也能计算正确, 这里的写法更巧妙一点
+        /**
+         * 如果我们正常写,可能是如下的写法:
+         *  int length = nbits % 64 == 0 ? nbits / 64 : nbits / 64 + 1
+         *  words = new long[length];
+         *
+         * 下面的写法更巧妙一些, 让我们用几个数字验证一下:
+         *  a) 当 nbits 是 64时, wordIndex(64-1) + 1 = wordIndex(63) + 1 = 0 + 1 = 1, 正确
+         *  b) 当 nbits 是 65时, wordIndex(65-1) + 1 = wordIndex(64) + 1 = 1 + 1 = 2, 正确
+         */
         words = new long[wordIndex(nbits-1) + 1];
     }
 
     /**
      * Creates a bit set using words as the internal representation.
      * The last word (if there is one) must be non-zero.
+     *
+     * 使用字（word）作为内部表示来创建位集。
+     * 最后一个字（如果存在）必须非零。
      */
     private BitSet(long[] words) {
         this.words = words;
@@ -211,6 +287,33 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * <p>This method is equivalent to
      * {@code BitSet.valueOf(LongBuffer.wrap(longs))}.
      *
+     * <p>
+     * 返回一个新的位集，其中包含给定 long 数组中的所有位
+     * </p>
+     * <p>
+     * BitSet.valueOf(longs).get(n) == ((longs[n/64] & (1L<<(n%64))) != 0)
+     * 左侧: BitSet.valueOf(longs).get(n) 表示从 long[] 创建 BitSet 后, 获取第n位的值(true或者false)
+     * 右侧: (longs[n/64] & (1L<<(n%64))) != 0
+     *      分为三步理解:
+     *      1. 定位数组元素: longs[n/64] 表示获取longs数组中第n/64个元素, 因为每个long有64位, 所以第n位所在的long就是n/64
+     *      2. 构造掩码: (1L<<(n%64)) 表示将1左移n%64位, 也就是获取第n位在longs[n/64]中的位置, 因为一个long有64bit, 这是确定在long[]数组的哪一个bit
+     *      3. 按位与判断: longs[n/64] & (1L<<(n%64)) 表示获取longs[n/64]中第n位的值, 如果为0表示false, 不为0表示true
+     *        举例: 假设 longs = {0b1010L}（十进制 10），验证 n = 3：
+     *        longs[0] = 0b...00001010  (注意是有64位二进制的,高位省略了)
+     *        ↑ bit3 = 1
+     *
+     *        ① n / 64 = 3 / 64 = 0       → longs[0]
+     *        ② n % 64 = 3 % 64 = 3       → 1L << 3 = 0b...00001000
+     *        ③ longs[0] & mask:
+     *
+     *        0b...00001010   (longs[0] = 10)
+     *      & 0b...00001000   (mask)
+     *        ───────────────
+     *        0b...00001000   ≠ 0  → true ✅
+     *
+     *        所以 BitSet.valueOf(longs).get(3) == true
+     * </p>
+     *
      * @param longs a long array containing a little-endian representation
      *        of a sequence of bits to be used as the initial bits of the
      *        new bit set
@@ -218,9 +321,11 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * @since 1.7
      */
     public static BitSet valueOf(long[] longs) {
+        // 从数组末尾向前扫描，跳过值为 0 的元素，确定有效长度 n
         int n;
         for (n = longs.length; n > 0 && longs[n - 1] == 0; n--)
             ;
+        // Arrays.copyOf(longs, n) 会创建一个新的数组，长度为 n，并将 longs 数组的前 n 个元素复制到新数组中
         return new BitSet(Arrays.copyOf(longs, n));
     }
 
@@ -322,15 +427,22 @@ public class BitSet implements Cloneable, java.io.Serializable {
         int n = wordsInUse;
         if (n == 0)
             return new byte[0];
+        // 前n-1个long,每个占满8字节
         int len = 8 * (n-1);
+        // 最后一个 long 可能不需要 8 字节，逐字节右移计算实际需要几个字节
         for (long x = words[n - 1]; x != 0; x >>>= 8)
             len++;
         byte[] bytes = new byte[len];
         ByteBuffer bb = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
-        for (int i = 0; i < n - 1; i++)
+        // 先把前n-1个long写入byte数组
+        for (int i = 0; i < n - 1; i++) {
             bb.putLong(words[i]);
-        for (long x = words[n - 1]; x != 0; x >>>= 8)
+        }
+        // 最后一个 long 可能不需要 8 字节，逐字节写入byte数组(注意:是从低位开始写的)
+        for (long x = words[n - 1]; x != 0; x >>>= 8) {
+            // x & 0xff 获取 x 的最低 8 位, 然后强制转换为 byte 类型, 放入字节数组中
             bb.put((byte) (x & 0xff));
+        }
         return bytes;
     }
 
@@ -353,6 +465,9 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Ensures that the BitSet can hold enough words.
+     *
+     * 确保 BitSet 可以容纳足够的 long 数组元素
+     *
      * @param wordsRequired the minimum acceptable number of words.
      */
     private void ensureCapacity(int wordsRequired) {
@@ -369,9 +484,13 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * temporarily violating the invariants.  The caller must
      * restore the invariants before returning to the user,
      * possibly using recalculateWordsInUse().
+     *
+     * 确保 BitSet 能够容纳指定的 wordIndex，期间可能会暂时违反不变量。调用者必须在返回给用户之前恢复这些不变量，可能需要使用 recalculateWordsInUse() 方法。
+     *
      * @param wordIndex the index to be accommodated.
      */
     private void expandTo(int wordIndex) {
+        // wordIndex是从0开始的索引，所以需要加1来表示需要的长度
         int wordsRequired = wordIndex+1;
         if (wordsInUse < wordsRequired) {
             ensureCapacity(wordsRequired);
@@ -388,13 +507,13 @@ public class BitSet implements Cloneable, java.io.Serializable {
         if (toIndex < 0)
             throw new IndexOutOfBoundsException("toIndex < 0: " + toIndex);
         if (fromIndex > toIndex)
-            throw new IndexOutOfBoundsException("fromIndex: " + fromIndex +
-                                                " > toIndex: " + toIndex);
+            throw new IndexOutOfBoundsException("fromIndex: " + fromIndex + " > toIndex: " + toIndex);
     }
 
     /**
-     * Sets the bit at the specified index to the complement of its
-     * current value.
+     * Sets the bit at the specified index to the complement of its current value.
+     *
+     * 将指定索引处的位设置为其当前值的补值（即取反）
      *
      * @param  bitIndex the index of the bit to flip
      * @throws IndexOutOfBoundsException if the specified index is negative
@@ -407,6 +526,25 @@ public class BitSet implements Cloneable, java.io.Serializable {
         int wordIndex = wordIndex(bitIndex);
         expandTo(wordIndex);
 
+        /**
+         * 将 long 类型的 1 左移 bitIndex 位，生成一个只有目标位为 1的掩码
+         * 关键细节: Java 中 long 的移位运算会对右操作数自动取模 64，即:
+         *      1L << bitIndex 相当于 1L << (bitIndex % 64)
+         * 所以即使 bitIndex = 65，实际执行的是 1L << 1，不需要手动取余。
+         * 例子:
+         *      bitIndex = 3:   1L << 3  = 0b...00001000
+         *      bitIndex = 65:  1L << 65 = 1L << (65%64) = 1L << 1 = 0b...00000010
+         *
+         * 异或赋值（翻转）:
+         *      ^ 是按位异或（XOR） 运算符，其核心特性:
+         *        原位值	掩码位	XOR 结果	效果
+         *        0	    1	    1	        0 → 1 ✅ 翻转
+         *        1	    1	    0	        1 → 0 ✅ 翻转
+         *        0	    0	    0	        不变
+         *        1	    0	    1	        不变
+         *        总结: 与 1 异或 = 翻转，与 0 异或 = 保持不变
+         *      因此，words[wordIndex] ^= (1L << bitIndex) 的作用是将指定索引处的位翻转。
+         */
         words[wordIndex] ^= (1L << bitIndex);
 
         recalculateWordsInUse();
@@ -417,6 +555,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * Sets each bit from the specified {@code fromIndex} (inclusive) to the
      * specified {@code toIndex} (exclusive) to the complement of its current
      * value.
+     *
+     * 将指定 fromIndex（包含）到指定 toIndex（不包含）范围内的每个位设置为其当前值的补值（即取反）
      *
      * @param  fromIndex index of the first bit to flip
      * @param  toIndex index after the last bit to flip
