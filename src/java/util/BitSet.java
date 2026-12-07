@@ -515,6 +515,10 @@ public class BitSet implements Cloneable, java.io.Serializable {
      *
      * 将指定索引处的位设置为其当前值的补值（即取反）
      *
+     * 注意: 在逻辑上bitIndex就像是数组元素的索引一样, 是从左往右的;
+     *       但是在底层words数组的存储上bitIndex却是从右往左的;
+     *       这没有什么问题, 我们关注是逻辑上的bitIndex位置,只要我们对这个位置的操作(set/flip/clear等)是正确的,其底层也是对应的,那就没有问题
+     *
      * @param  bitIndex the index of the bit to flip
      * @throws IndexOutOfBoundsException if the specified index is negative
      * @since  1.4
@@ -558,6 +562,9 @@ public class BitSet implements Cloneable, java.io.Serializable {
      *
      * 将指定 fromIndex（包含）到指定 toIndex（不包含）范围内的每个位设置为其当前值的补值（即取反）
      *
+     * 注意: 站在逻辑视角上, fromIndex 和 toIndex 是从左往右的,
+     *       具体底层words数组是从右往左数的, 还是从左往右数的, 我们不关心, 只需要BitSet类中各种方法中对words数组位置的判定一致, 我们得到的结果就是正确的
+     *
      * @param  fromIndex index of the first bit to flip
      * @param  toIndex index after the last bit to flip
      * @throws IndexOutOfBoundsException if {@code fromIndex} is negative,
@@ -572,24 +579,52 @@ public class BitSet implements Cloneable, java.io.Serializable {
             return;
 
         int startWordIndex = wordIndex(fromIndex);
+        // toIndex之所以要减1, 是因为toIndex是开区间(即不包含toIndex)
         int endWordIndex   = wordIndex(toIndex - 1);
         expandTo(endWordIndex);
 
+        /**
+         * 这里要注意一下:
+         * 方法接收的参数: fromIndex, toIndex 是从左到右计数的
+         * 但是下面的注释中fromIndex、toIndex是指在二进制序列中的位置, 一般是从右到左的计数的
+         */
+
+        /**
+         * 将 WORD_MASK 左移 fromIndex 位
+         * 目的：生成一个掩码，使得从 fromIndex 开始往高位的所有位都是 1，而低位是 0
+         *      即 111....11(fromIndex)0000... 这样
+         *      比如 fromIndex 是3, 那么 firstWordMask = WORD_MASK << 3 = 111...111000;
+         */
         long firstWordMask = WORD_MASK << fromIndex;
+        /**
+         * 将 WORD_MASK 右移 -toIndex 位（无符号右移 >>>）
+         * 注意: 这里利用了 Java 移位取模的特性。-toIndex 对 64 取模相当于 64 - (toIndex % 64)
+         * 目的: 生成一个掩码，使得 toIndex 之前的位（在最后一个字内）是 1，而 toIndex 及其之后的位是 0
+         *       注意: 这里说说的 toIndex之前的位指的是 一个二进制序列中 toIndex 右边的, toIndex之后的指的是toIndex左边的
+         *       最终生成的结果类似: 000...0(toIndex)111111
+         *       比如 toIndex 是60, 那么 lastWordMask = WORD_MASK >>> -60 = WORD_MASK >>> (64-60) = WORD_MASK >>> 4 = 0000111...111;
+         */
         long lastWordMask  = WORD_MASK >>> -toIndex;
         if (startWordIndex == endWordIndex) {
             // Case 1: One word
+            // fromIndex 和 toIndex 落在同一个 long 元素中
+            // 以 fromIndex=3,toIndex=60为例, firstWordMask = 111...111000, lastWordMask = 0000111...111;
+            // firstWordMask & lastWordMask = 111...111000 & 0000111...111 = 0000111...111000;
+            // words[startWordIndex] ^= (firstWordMask & lastWordMask) 就是words[startWordIndex]这个long元素从fromIndex(从右往左第3位)到toIndex(从右往左第60位)全部翻转
             words[startWordIndex] ^= (firstWordMask & lastWordMask);
         } else {
             // Case 2: Multiple words
+            // fromIndex 和 toIndex 不在一个word
             // Handle first word
             words[startWordIndex] ^= firstWordMask;
 
             // Handle intermediate words, if any
+            // 将 startIndex+1 到 endWordIndex-1 之前的 word 全部翻转
             for (int i = startWordIndex+1; i < endWordIndex; i++)
                 words[i] ^= WORD_MASK;
 
             // Handle last word
+            // 处理最后一个word
             words[endWordIndex] ^= lastWordMask;
         }
 
@@ -599,6 +634,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Sets the bit at the specified index to {@code true}.
+     *
+     * 将指定索引处的位设置为true, 也就是指定位置设置为1
      *
      * @param  bitIndex a bit index
      * @throws IndexOutOfBoundsException if the specified index is negative
@@ -618,6 +655,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Sets the bit at the specified index to the specified value.
+     *
+     * 将指定索引处的位设置为指定值
      *
      * @param  bitIndex a bit index
      * @param  value a boolean value to set
@@ -696,6 +735,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
     /**
      * Sets the bit specified by the index to {@code false}.
      *
+     * 将索引指定的位设置为false, 也就是设置为0
+     *
      * @param  bitIndex the index of the bit to be cleared
      * @throws IndexOutOfBoundsException if the specified index is negative
      * @since  JDK1.0
@@ -708,6 +749,11 @@ public class BitSet implements Cloneable, java.io.Serializable {
         if (wordIndex >= wordsInUse)
             return;
 
+        /**
+         * 第一步: 1L << bitIndex 执行之后只有bitIndex位置(从右往左)的值是1,其他位置都是0
+         * 第二步: ~(1L << bitIndex) 取反操作, 执行之后只有bitIndex位置(从右往左)的值是0,其他都是1
+         * 第三步: words[wordIndex] = words[wordIndex] & ~(1L << bitIndex), 与操作, 执行之后只有words[wordIndex]这个元素bitIndex位置(从右往左)是0,其他位置的值由words[wordIndex]这个元素决定, 这就是实现了清除/重置bitIndex位置的值
+         */
         words[wordIndex] &= ~(1L << bitIndex);
 
         recalculateWordsInUse();
@@ -715,9 +761,14 @@ public class BitSet implements Cloneable, java.io.Serializable {
     }
 
     /**
-     * Sets the bits from the specified {@code fromIndex} (inclusive) to the
-     * specified {@code toIndex} (exclusive) to {@code false}.
+     * Sets the bits from the specified {@code fromIndex} (inclusive) to the specified {@code toIndex} (exclusive) to {@code false}.
      *
+     * 将从指定的 fromIndex（包含）到指定的 toIndex（不包含）的位设置为 false, 也就是设置为0。
+     *
+     * 注意: 站在逻辑视角上, fromIndex 和 toIndex 是从左往右的,
+     *       具体底层words数组是从右往左数的, 还是从左往右数的, 我们不关心, 只需要BitSet类中各种方法中对words数组位置的判定一致, 我们得到的结果就是正确的
+     *
+     * 这个方法的代码可以参考 flip(int bitIndex)方法
      * @param  fromIndex index of the first bit to be cleared
      * @param  toIndex index after the last bit to be cleared
      * @throws IndexOutOfBoundsException if {@code fromIndex} is negative,
@@ -735,6 +786,7 @@ public class BitSet implements Cloneable, java.io.Serializable {
         if (startWordIndex >= wordsInUse)
             return;
 
+        // toIndex之所以要减1, 是因为toIndex是开区间(即不包含toIndex)
         int endWordIndex = wordIndex(toIndex - 1);
         if (endWordIndex >= wordsInUse) {
             toIndex = length();
@@ -1013,6 +1065,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * Returns the "logical size" of this {@code BitSet}: the index of
      * the highest set bit in the {@code BitSet} plus one. Returns zero
      * if the {@code BitSet} contains no set bits.
+     *
+     * 返回此 BitSet 的“逻辑大小”：BitSet 中最高设置位的索引加一。如果 BitSet 不包含任何设置位，则返回零。
      *
      * @return the logical size of this {@code BitSet}
      * @since  1.2
