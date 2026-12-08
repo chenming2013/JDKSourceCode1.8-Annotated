@@ -63,6 +63,27 @@ package java.util;
  * <a href="{@docRoot}/../technotes/guides/collections/index.html">
  * Java Collections Framework</a>.
  *
+ * <p>
+ * 这个类提供了 List 接口的骨架实现，以最小化实现由“随机访问”数据存储（例如数组）支持的此接口所需的工作量。对于顺序访问数据（例如链表），应优先使用 AbstractSequentialList(LinkedList继承了AbstractSequentialList)，而不是这个类。
+ * </p>
+ * <p>
+ * 要实现一个不可修改的列表，程序员只需要扩展这个类并提供 get(int) 和 size() 方法的实现
+ * </p>
+ * <p>
+ * 要实现一个可修改的列表，程序员还必须重写 set(int, E) 方法（否则该方法会抛出 UnsupportedOperationException）。如果列表是可变长度的，程序员还必须重写 add(int, E) 和 remove(int) 方法。
+ * </p>
+ * <p>
+ * 要实现一个可修改的列表，程序员还必须重写 set(int, E) 方法（否则该方法会抛出 UnsupportedOperationException）。如果列表是可变长度的，程序员还必须重写 add(int, E) 和 remove(int) 方法。
+ * </p>
+ * <p>
+ * 根据 Collection 接口规范的建议，程序员通常应提供一个 void（无参数）构造函数和一个集合构造函数。
+ * </p>
+ * <p>
+ * 与其他抽象集合实现不同，程序员不需要提供迭代器实现；迭代器和列表迭代器由该类实现，基于“随机访问”方法：get(int)、set(int, E)、add(int, E) 和 remove(int)
+ * </p>
+ * <p>
+ * 该类中每个非抽象方法的文档都详细描述了其实现。 如果所实现的集合允许更高效的实现，则可以重写这些方法中的每一个。
+ * </p>
  * @author  Josh Bloch
  * @author  Neal Gafter
  * @since 1.2
@@ -70,15 +91,14 @@ package java.util;
 
 public abstract class AbstractList<E> extends AbstractCollection<E> implements List<E> {
     /**
-     * Sole constructor.  (For invocation by subclass constructors, typically
-     * implicit.)
+     * Sole constructor.  (For invocation by subclass constructors, typically implicit.)
+     * 唯一构造函数。（由子类构造函数调用，通常是隐式的。）
      */
     protected AbstractList() {
     }
 
     /**
-     * Appends the specified element to the end of this list (optional
-     * operation).
+     * Appends the specified element to the end of this list (optional operation).
      *
      * <p>Lists that support this operation may place limitations on what
      * elements may be added to this list.  In particular, some
@@ -92,6 +112,21 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * <p>Note that this implementation throws an
      * {@code UnsupportedOperationException} unless
      * {@link #add(int, Object) add(int, E)} is overridden.
+     *
+     * <p>
+     * 将指定的元素追加到此列表的末尾（可选操作）。
+     * </p>
+     * <p>
+     * 支持此操作的列表可能会对可以添加到该列表中的元素设置限制。
+     * 特别是，一些列表会拒绝添加空元素，而其他列表会对可以添加的元素类型施加限制。
+     * 列表类应在其文档中清楚地说明可以添加哪些元素的任何限制。
+     * </p>
+     * <p>
+     * 此实现调用 add(size(), e)。
+     * </p>
+     * <p>
+     * 请注意，除非重写 add(int, E)，否则此实现会抛出 UnsupportedOperationException。
+     * </p>
      *
      * @param e element to be appended to this list
      * @return {@code true} (as specified by {@link Collection#add})
@@ -112,6 +147,8 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     /**
      * {@inheritDoc}
      *
+     * 返回此列表中指定位置的元素
+     *
      * @throws IndexOutOfBoundsException {@inheritDoc}
      */
     abstract public E get(int index);
@@ -119,8 +156,14 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     /**
      * {@inheritDoc}
      *
-     * <p>This implementation always throws an
-     * {@code UnsupportedOperationException}.
+     * <p>This implementation always throws an {@code UnsupportedOperationException}.
+     *
+     * <p>
+     * 用指定的元素替换此列表中指定位置的元素（可选操作）
+     * </p>
+     * <p>
+     * 这个实现总是抛出 UnsupportedOperationException
+     * </p>
      *
      * @throws UnsupportedOperationException {@inheritDoc}
      * @throws ClassCastException            {@inheritDoc}
@@ -135,8 +178,11 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     /**
      * {@inheritDoc}
      *
-     * <p>This implementation always throws an
-     * {@code UnsupportedOperationException}.
+     * <p>This implementation always throws an {@code UnsupportedOperationException}.
+     *
+     * <p>
+     * 在此列表中的指定位置插入指定元素（可选操作）。将当前位置的元素（如果有）及其后续的元素向右移动（它们的索引加一）。
+     * </p>
      *
      * @throws UnsupportedOperationException {@inheritDoc}
      * @throws ClassCastException            {@inheritDoc}
@@ -151,8 +197,14 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     /**
      * {@inheritDoc}
      *
-     * <p>This implementation always throws an
-     * {@code UnsupportedOperationException}.
+     * <p>This implementation always throws an {@code UnsupportedOperationException}.
+     *
+     * <p>
+     * 移除此列表中指定位置的元素（可选操作）。将任何后续元素向左移动（其索引减一）。返回从列表中移除的元素
+     * </p>
+     * <p>
+     * 此实现总是抛出 UnsupportedOperationException
+     * </p>
      *
      * @throws UnsupportedOperationException {@inheritDoc}
      * @throws IndexOutOfBoundsException     {@inheritDoc}
@@ -170,6 +222,13 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * <p>This implementation first gets a list iterator (with
      * {@code listIterator()}).  Then, it iterates over the list until the
      * specified element is found or the end of the list is reached.
+     *
+     * <p>
+     * 返回此列表中指定元素首次出现的索引，如果此列表不包含该元素，则返回 -1。更正式地说，返回最低索引 i，使得 (o==null ? get(i)==null : o.equals(get(i)))，如果不存在这样的索引，则返回 -1.
+     * </p>
+     * <p>
+     * 此实现首先获取一个列表迭代器（使用 listIterator()）。然后，它遍历列表，直到找到指定元素或到达列表末尾。
+     * </p>
      *
      * @throws ClassCastException   {@inheritDoc}
      * @throws NullPointerException {@inheritDoc}
@@ -195,6 +254,13 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * of the list (with {@code listIterator(size())}).  Then, it iterates
      * backwards over the list until the specified element is found, or the
      * beginning of the list is reached.
+     *
+     * <p>
+     * 返回此列表中指定元素最后一次出现的索引，如果此列表不包含该元素则返回 -1。更正式地说，返回最大的索引 i，使得 (o==null ? get(i)==null : o.equals(get(i)))，如果没有这样的索引，则返回 -1。
+     * </p>
+     * <p>
+     * 这个实现首先获取一个指向列表末尾的列表迭代器（使用 listIterator(size())）。然后，它向列表的反方向迭代，直到找到指定元素或到达列表开头。
+     * </p>
      *
      * @throws ClassCastException   {@inheritDoc}
      * @throws NullPointerException {@inheritDoc}
@@ -226,6 +292,16 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * {@code UnsupportedOperationException} unless {@code remove(int
      * index)} or {@code removeRange(int fromIndex, int toIndex)} is
      * overridden.
+     *
+     * <p>
+     * 从此列表中移除所有元素（可选操作）。在此调用返回后，列表将为空。
+     * </p>
+     * <p>
+     * 此实现调用 removeRange(0, size())。
+     * </p>
+     * <p>
+     * 请注意，除非重写了 remove(int index) 或 removeRange(int fromIndex, int toIndex)，否则此实现会抛出 UnsupportedOperationException
+     * </p>
      *
      * @throws UnsupportedOperationException if the {@code clear} operation
      *         is not supported by this list

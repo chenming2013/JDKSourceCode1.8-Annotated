@@ -288,6 +288,16 @@ import java.util.function.LongConsumer;
  * is set to {@code true} then diagnostic warnings are reported if boxing of
  * primitive values occur when operating on primitive subtype specializations.
  *
+ * <p>
+ * 用于遍历和分区源元素的对象。Spliterator 所涵盖的元素源可以是例如数组、集合、IO 通道或生成器函数。
+ * </p>
+ * <p>
+ * Spliterator 可以单独遍历元素（tryAdvance()），也可以顺序批量遍历元素（forEachRemaining()）
+ * </p>
+ * <p>
+ *
+ * </p>
+ *
  * @param <T> the type of elements returned by this Spliterator
  *
  * @see Collection
