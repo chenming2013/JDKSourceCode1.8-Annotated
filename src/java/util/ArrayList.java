@@ -558,13 +558,15 @@ public class ArrayList<E> extends AbstractList<E>
                    但是要注意: 这种方法仅仅针对ArrayList中没有null元素的情况起作用
 
          */
-        if (a.length < size)
+        if (a.length < size) {
             // 创建一个新的a的运行时类型数组，内容不变
             return (T[]) Arrays.copyOf(elementData, size, a.getClass());
+        }
         System.arraycopy(elementData, 0, a, 0, size);
         // a.length > size 的时候才会设置, 如果a.length恰好等于size,就没有必要设置a[size]=null了。
-        if (a.length > size)
+        if (a.length > size) {
             a[size] = null;
+        }
         return a;
     }
 
