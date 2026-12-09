@@ -323,6 +323,17 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * {@code UnsupportedOperationException} unless
      * {@link #add(int, Object) add(int, E)} is overridden.
      *
+     * <p>
+     * 将指定集合中的所有元素插入到该列表的指定位置（可选操作）。将当前位置的元素（如果有）及其后续元素向右移动（增加它们的索引）。新元素将在此列表中以指定集合的迭代器返回的顺序出现。
+     * 如果在操作进行时修改了指定的集合，则该操作的行为是未定义的。（请注意，如果指定的集合是此列表且非空，则会发生这种情况。）
+     * </p>
+     * <p>
+     * 此实现获取指定集合的迭代器并对其进行迭代，将从迭代器获得的元素逐一插入到该列表的适当位置，使用 add(int, E)。许多实现会为了效率而重写此方法。
+     * </p>
+     * <p>
+     * 请注意，除非重写 add(int, E)，否则此实现会抛出 UnsupportedOperationException。
+     * </p>
+     *
      * @throws UnsupportedOperationException {@inheritDoc}
      * @throws ClassCastException            {@inheritDoc}
      * @throws NullPointerException          {@inheritDoc}
@@ -332,6 +343,8 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     public boolean addAll(int index, Collection<? extends E> c) {
         rangeCheckForAdd(index);
         boolean modified = false;
+        // 这种遍历的方法效率很低,最主要的消耗是在遍历里面进行的add操作,每一次add操作都可能发生数组的扩容以及数组复制操作,所以效率很低
+        // 所以子类ArrayList重写了addAll方法
         for (E e : c) {
             add(index++, e);
             modified = true;
@@ -358,6 +371,19 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * face of concurrent modification, as described in the specification
      * for the (protected) {@link #modCount} field.
      *
+     * <p>
+     * 返回该列表中元素的迭代器，按正确的顺序。
+     * </p>
+     * <p>
+     * 此实现返回一个直接的迭代器接口实现，依赖于备份列表的 size()、get(int) 和 remove(int) 方法。
+     * </p>
+     * <p>
+     * 请注意，除非重写了列表的 remove(int) 方法，否则此方法返回的迭代器在调用其 remove 方法时会抛出 UnsupportedOperationException。
+     * </p>
+     * <p>
+     * 正如(modCount)字段的规范中所描述的，这种实现可能在面对并发修改时抛出运行时异常。
+     * </p>
+     *
      * @return an iterator over the elements in this list in proper sequence
      */
     public Iterator<E> iterator() {
@@ -368,6 +394,13 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * {@inheritDoc}
      *
      * <p>This implementation returns {@code listIterator(0)}.
+     *
+     * <p>
+     * 返回此列表中元素的列表迭代器（按正确顺序）。
+     * </p>
+     * <p>
+     * 此实现返回 listIterator(0)。
+     * </p>
      *
      * @see #listIterator(int)
      */
@@ -395,6 +428,19 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * face of concurrent modification, as described in the specification for
      * the (protected) {@link #modCount} field.
      *
+     * <p>
+     * 返回此列表中元素的列表迭代器（按正确顺序），从列表中指定的位置开始。指定的索引表示初始调用 next 时返回的第一个元素。初始调用 previous 将返回索引减一的元素。
+     * </p>
+     * <p>
+     * 该实现返回了 ListIterator 接口的一个直接实现，该实现扩展了由 iterator() 方法返回的 Iterator 接口的实现。ListIterator 实现依赖于支持列表的 get(int)、set(int, E)、add(int, E) 和 remove(int) 方法
+     * </p>
+     * <p>
+     * 请注意，这种实现返回的列表迭代器在调用其 remove、set 和 add 方法时会抛出 UnsupportedOperationException，除非列表的 remove(int)、set(int, E) 和 add(int, E) 方法被重写。
+     * </p>
+     * <p>
+     * 正如（受保护的）规范中所描述的，这个实现可能在面对并发修改时抛出运行时异常。
+     * </p>
+     *
      * @throws IndexOutOfBoundsException {@inheritDoc}
      */
     public ListIterator<E> listIterator(final int index) {
@@ -406,20 +452,26 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
     private class Itr implements Iterator<E> {
         /**
          * Index of element to be returned by subsequent call to next.
+         *
+         * 将由后续对 next 的调用返回的元素索引。
          */
         int cursor = 0;
 
         /**
-         * Index of element returned by most recent call to next or
-         * previous.  Reset to -1 if this element is deleted by a call
-         * to remove.
+         * Index of element returned by most recent call to next or previous.
+         * Reset to -1 if this element is deleted by a call to remove.
+         *
+         * 由最近一次调用 next 或 previous 返回的元素的索引。
+         * 如果该元素被 remove 调用删除，则重置为 -1。
+         *
          */
         int lastRet = -1;
 
         /**
-         * The modCount value that the iterator believes that the backing
-         * List should have.  If this expectation is violated, the iterator
-         * has detected concurrent modification.
+         * The modCount value that the iterator believes that the backing List should have.
+         * If this expectation is violated, the iterator has detected concurrent modification.
+         *
+         * 迭代器认为支持的列表应该具有的 modCount 值。如果这一期望被违反，迭代器就检测到了并发修改
          */
         int expectedModCount = modCount;
 
@@ -550,6 +602,35 @@ public abstract class AbstractList<E> extends AbstractCollection<E> implements L
      * <p>All methods first check to see if the actual {@code modCount} of
      * the backing list is equal to its expected value, and throw a
      * {@code ConcurrentModificationException} if it is not.
+     *
+     * <p>
+     * 返回此列表中从指定的 fromIndex（包含）到 toIndex（不包含）之间部分的视图。（如果 fromIndex 和 toIndex 相等，则返回的列表为空。）返回的列表由此列表支持，因此返回列表中的非结构性更改会反映在此列表中，反之亦然。
+     * 返回的列表支持该列表支持的所有可选列表操作.
+     * </p>
+     * <p>
+     * 该方法消除了对显式范围操作（通常存在于数组中）的需求。任何期望列表的操作都可以通过传递 subList 视图而不是整个列表来用作范围操作。例如，以下习惯用法可以从列表中删除一段元素：
+     * <pre>
+     *      list.subList(from, to).clear();
+     * </pre>
+     * 这比使用 {@code removeRange} 方法更为清晰，因为它显示了要删除的元素范围。 (The {@code removeRange} method is defined to be protected, so it can be invoked only by the list's subclass.)
+     * </p>
+     * <p>
+     * 类似的习语可以为 indexOf 和 lastIndexOf 构造，Collections 类中的所有算法都可以应用于 subList.
+     * 如果支持列表（即此列表）以返回的列表之外的任何方式进行结构性修改，则此方法返回的列表的语义将变为未定义。（结构性修改是指改变此列表的大小，或以其他方式干扰它，使正在进行的迭代可能产生不正确的结果。）
+     * </p>
+     * <p>
+     * 此实现返回一个继承自 AbstractList 的列表。该子类在私有字段中存储了子列表在支撑列表中的偏移量、子列表的大小（在其生命周期中可以变化）以及支撑列表的预期 modCount 值。子类有两个变体，其中一个实现了 RandomAccess。如果该列表实现了 RandomAccess，则返回的列表将是实现了 RandomAccess 的子类实例。
+     * </p>
+     * <p>
+     * 子类的 set(int, E)、get(int)、add(int, E)、remove(int)、addAll(int, Collection) 和 removeRange(int, int) 方法在进行索引边界检查并调整偏移量后，都委托给支持的抽象列表上的对应方法。addAll(Collection c) 方法仅仅返回 addAll(size, c)。
+     * </p>
+     * <p>
+     * listIterator(int) 方法返回一个列表迭代器的“包装对象”，该迭代器是在支持列表上创建的，对应方法在支持列表上创建。
+     * 迭代器方法仅返回 listIterator()，而大小方法仅返回子类的 size 字段
+     * </p>
+     * <p>
+     * 所有方法首先检查底层列表的实际 modCount 是否等于其预期值，如果不相等则抛出 ConcurrentModificationException。
+     * </p>
      *
      * @throws IndexOutOfBoundsException if an endpoint index value is out of range
      *         {@code (fromIndex < 0 || toIndex > size)}

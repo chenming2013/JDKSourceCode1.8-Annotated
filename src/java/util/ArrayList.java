@@ -1711,7 +1711,8 @@ public class ArrayList<E> extends AbstractList<E>
         final int expectedModCount = modCount;
         final int size = this.size;
         for (int i = 0; modCount == expectedModCount && i < size; i++) {
-            @SuppressWarnings("unchecked") final E element = (E) elementData[i];
+            @SuppressWarnings("unchecked")
+            final E element = (E) elementData[i];
             if (filter.test(element)) {
                 removeSet.set(i);
                 removeCount++;
@@ -1725,10 +1726,16 @@ public class ArrayList<E> extends AbstractList<E>
         final boolean anyToRemove = removeCount > 0;
         if (anyToRemove) {
             final int newSize = size - removeCount;
+            // i是读指针, 在源数组中扫描"存活元素"的下标
+            // j是写指针, 指向"存活元素"在新数组中的下标
+            // 搬动存活的元素
             for (int i = 0, j = 0; (i < size) && (j < newSize); i++, j++) {
+                // removeSet中: 1=要删除, 0=要保留
+                // 从 i 开始找第一个"要保留"的下标
                 i = removeSet.nextClearBit(i);
                 elementData[j] = elementData[i];
             }
+            // 清理尾部引用（防内存泄漏）
             for (int k = newSize; k < size; k++) {
                 elementData[k] = null;  // Let gc do its work
             }

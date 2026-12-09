@@ -143,6 +143,18 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * 真正存储bit的数组, 因为Java中没有bit这个数据类型, 所以Java使用long[]数组, 唯一的区别就是一个long表示64bit
      * 当然也可以使用byte[]、int[]数组等, 只不过Java选择了long[]数组
      * </p>
+     *
+     * 我们要区分清楚几个易混淆的概念:
+     * 现在假设BitSet中索引为1、3、100的位置被设置为true,就相当于执行了set(1)、set(3)、set(100)这三个方法
+     *      方法	        含义	                                结果
+     *      length()	    最高设置位索引 + 1（逻辑大小）	            101
+     *      size()	        内部实际分配的位数（容量，64 的倍数）	    128
+     *      cardinality()	值为 true 的位的个数	                    3
+     * 这里解释一下:
+     *      虽然我们只对索引为1、3、100的位置进行了设置,但是为了容纳下标100,BitSet会分配两个word,也就是两个long,每个long有64位
+     *      - size()返回的是开辟的数组的容量, 以bit计数, 所以是128
+     *      - length()返回最高设置位索引+1=100+1=101(注: 最高设置位指的就是索引为100的这个位置, 因为它是我们设置的最大索引)
+     *      - cardinality()返回的是值为true的位的个数,也就是我们设置的三个位置, 所以是3
      */
     private long[] words;
 
@@ -648,6 +660,12 @@ public class BitSet implements Cloneable, java.io.Serializable {
         int wordIndex = wordIndex(bitIndex);
         expandTo(wordIndex);
 
+        /**
+         * 这里注意:
+         *   如果bitIndex非常大, 比如bitIndex=65, 那么1L << bitIndex = 1L << 65 = 1L << (65%64) = 1L << 1 = 0b10
+         *   也就是说, 1L << bitIndex 这个操作是对bitIndex取模64的, 也就是只会影响到words[wordIndex]这个long元素
+         *   因此, 即使bitIndex非常大, 也不会影响到其他的long元素, 只会影响到words[wordIndex]这个long元素
+         */
         words[wordIndex] |= (1L << bitIndex); // Restores invariants
 
         checkInvariants();
@@ -674,6 +692,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * Sets the bits from the specified {@code fromIndex} (inclusive) to the
      * specified {@code toIndex} (exclusive) to {@code true}.
      *
+     * 将指定 fromIndex（包含）到指定 toIndex（不包含）范围内的位设置为 true
+     *
      * @param  fromIndex index of the first bit to be set
      * @param  toIndex index after the last bit to be set
      * @throws IndexOutOfBoundsException if {@code fromIndex} is negative,
@@ -692,6 +712,9 @@ public class BitSet implements Cloneable, java.io.Serializable {
         int endWordIndex   = wordIndex(toIndex - 1);
         expandTo(endWordIndex);
 
+        /**
+         * 这里的代码解释可以参考 flip(int fromIndex, int toIndex) 方法中代码的每一行注释
+         */
         long firstWordMask = WORD_MASK << fromIndex;
         long lastWordMask  = WORD_MASK >>> -toIndex;
         if (startWordIndex == endWordIndex) {
@@ -831,6 +854,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * is currently set in this {@code BitSet}; otherwise, the result
      * is {@code false}.
      *
+     * 返回指定索引处的位值。如果此 BitSet 中索引为 bitIndex 的位当前已设置，则值为 true；否则，结果为 false。
+     *
      * @param  bitIndex   the bit index
      * @return the value of the bit with the specified index
      * @throws IndexOutOfBoundsException if the specified index is negative
@@ -850,8 +875,10 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * Returns a new {@code BitSet} composed of bits from this {@code BitSet}
      * from {@code fromIndex} (inclusive) to {@code toIndex} (exclusive).
      *
+     * 返回一个新的 BitSet，由当前 BitSet 中从 fromIndex（包含）到 toIndex（不包含）范围内的位组成
+     *
      * @param  fromIndex index of the first bit to include
-     * @param  toIndex index after the last bit to include
+     * @param  toIndex index after the last bit to include 包含在范围内的最后一个位之后的索引
      * @return a new {@code BitSet} from a range of this {@code BitSet}
      * @throws IndexOutOfBoundsException if {@code fromIndex} is negative,
      *         or {@code toIndex} is negative, or {@code fromIndex} is
@@ -870,19 +897,22 @@ public class BitSet implements Cloneable, java.io.Serializable {
             return new BitSet(0);
 
         // An optimization
+        // 把 toIndex 收缩到 len，因为 len 之后全是 0，拷贝它们毫无意义。
         if (toIndex > len)
             toIndex = len;
 
         BitSet result = new BitSet(toIndex - fromIndex);
+        // 目标words数量, 用 -1 再 +1 是标准的向上取整技巧，避免 64 的整数倍多算一个 word
         int targetWords = wordIndex(toIndex - fromIndex - 1) + 1;
         int sourceIndex = wordIndex(fromIndex);
+        // 判断是否 64 位对齐
+        // fromIndex & BIT_INDEX_MASK = fromIndex & 63 = fromIndex % 64, 如果结果为 0 说明 fromIndex 正好是 64 的倍数
         boolean wordAligned = ((fromIndex & BIT_INDEX_MASK) == 0);
 
         // Process all words but the last word
+        // 处理除最后一个之外的所有 word
         for (int i = 0; i < targetWords - 1; i++, sourceIndex++)
-            result.words[i] = wordAligned ? words[sourceIndex] :
-                (words[sourceIndex] >>> fromIndex) |
-                (words[sourceIndex+1] << -fromIndex);
+            result.words[i] = wordAligned ? words[sourceIndex] : (words[sourceIndex] >>> fromIndex) | (words[sourceIndex+1] << -fromIndex);
 
         // Process the last word
         long lastWordMask = WORD_MASK >>> -toIndex;
@@ -906,6 +936,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * Returns the index of the first bit that is set to {@code true}
      * that occurs on or after the specified starting index. If no such
      * bit exists then {@code -1} is returned.
+     *
+     * 返回在指定起始索引处或之后，第一个设置为 true 的位的索引。如果不存在这样的位，则返回 -1。
      *
      * <p>To iterate over the {@code true} bits in a {@code BitSet},
      * use the following loop:
@@ -934,12 +966,14 @@ public class BitSet implements Cloneable, java.io.Serializable {
         if (u >= wordsInUse)
             return -1;
 
+        // 在第一个 word 中，砍掉 fromIndex 之前的所有位(从右到左计数)
+        // 注意：只有第一个 word 需要掩码处理，后续 word 都是完整可用的
         long word = words[u] & (WORD_MASK << fromIndex);
 
         while (true) {
             if (word != 0)
                 return (u * BITS_PER_WORD) + Long.numberOfTrailingZeros(word);
-            if (++u == wordsInUse)
+            if (++u == wordsInUse)  // 当前 word 全零 → 前进到下一个
                 return -1;
             word = words[u];
         }
@@ -948,6 +982,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
     /**
      * Returns the index of the first bit that is set to {@code false}
      * that occurs on or after the specified starting index.
+     *
+     * 返回在指定起始索引处或之后，第一个设置为 false 的位的索引。
      *
      * @param  fromIndex the index to start checking from (inclusive)
      * @return the index of the next clear bit
@@ -1072,16 +1108,22 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * @since  1.2
      */
     public int length() {
+        // BitSet 保证 words[wordsInUse - 1] != 0（由 recalculateWordsInUse() 维护），即最后一个有效 word 一定非零。这是公式成立的前提
         if (wordsInUse == 0)
             return 0;
 
+        /**
+         * BITS_PER_WORD * (wordsInUse - 1): 最后一个 word 之前的所有 word，每个贡献满 64 位
+         * BITS_PER_WORD - Long.numberOfLeadingZeros(words[wordsInUse - 1]): 最后一个 word 内最高位 1 的索引 + 1
+         */
         return BITS_PER_WORD * (wordsInUse - 1) +
             (BITS_PER_WORD - Long.numberOfLeadingZeros(words[wordsInUse - 1]));
     }
 
     /**
-     * Returns true if this {@code BitSet} contains no bits that are set
-     * to {@code true}.
+     * Returns true if this {@code BitSet} contains no bits that are set to {@code true}.
+     *
+     * 如果此 BitSet 中不包含任何设置为 true 的位，则返回 true
      *
      * @return boolean indicating whether this {@code BitSet} is empty
      * @since  1.4
@@ -1093,6 +1135,9 @@ public class BitSet implements Cloneable, java.io.Serializable {
     /**
      * Returns true if the specified {@code BitSet} has any bits set to
      * {@code true} that are also set to {@code true} in this {@code BitSet}.
+     *
+     * 如果指定的 BitSet 中存在任何在此 BitSet 中也设置为 true 的位，则返回 true。
+     * 进行的是相对应的位进行&运算,只有两个BitSet相对应的位都为1时才返回true
      *
      * @param  set {@code BitSet} to intersect with
      * @return boolean indicating whether this {@code BitSet} intersects
@@ -1108,6 +1153,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
     /**
      * Returns the number of bits set to {@code true} in this {@code BitSet}.
+     *
+     * 返回此 BitSet 中设置为 true 的位的数量
      *
      * @return the number of bits set to {@code true} in this {@code BitSet}
      * @since  1.4
@@ -1126,12 +1173,17 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * had the value {@code true} and the corresponding bit in the
      * bit set argument also had the value {@code true}.
      *
+     * 将当前BitSet与给定的BitSet进行与运算,会修改当前BitSet
+     *
      * @param set a bit set
      */
     public void and(BitSet set) {
         if (this == set)
             return;
 
+        /**
+         * 如果当前BitSet中的words比给定的BitSet长,那么就将当前BitSet中words中多余的部分清零,因为与运算中,多余的部分与给定的BitSet中对应的部分都是0,所以结果也应该是0
+         */
         while (wordsInUse > set.wordsInUse)
             words[--wordsInUse] = 0;
 
@@ -1150,6 +1202,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      * value {@code true} or the corresponding bit in the bit set
      * argument has the value {@code true}.
      *
+     * 将当前BitSet与给定的BitSet进行或运算,会修改当前BitSet
+     *
      * @param set a bit set
      */
     public void or(BitSet set) {
@@ -1158,6 +1212,9 @@ public class BitSet implements Cloneable, java.io.Serializable {
 
         int wordsInCommon = Math.min(wordsInUse, set.wordsInUse);
 
+        /**
+         * 因为执行的是or操作,只需要在当前BitSet比给定的BitSet短时,需要进行扩容操作,以对其给定BitSet的长度
+         */
         if (wordsInUse < set.wordsInUse) {
             ensureCapacity(set.wordsInUse);
             wordsInUse = set.wordsInUse;
@@ -1168,10 +1225,10 @@ public class BitSet implements Cloneable, java.io.Serializable {
             words[i] |= set.words[i];
 
         // Copy any remaining words
-        if (wordsInCommon < set.wordsInUse)
-            System.arraycopy(set.words, wordsInCommon,
-                             words, wordsInCommon,
-                             wordsInUse - wordsInCommon);
+        if (wordsInCommon < set.wordsInUse) {
+            // wordsInCommon < set.wordsInUse,说明当前BitSet比给定的BitSet短,所以需要将给定的BitSet中多余的部分拷贝到当前BitSet中
+            System.arraycopy(set.words, wordsInCommon, words, wordsInCommon, wordsInUse - wordsInCommon);
+        }
 
         // recalculateWordsInUse() is unnecessary
         checkInvariants();
@@ -1189,6 +1246,8 @@ public class BitSet implements Cloneable, java.io.Serializable {
      *     corresponding bit in the argument has the value {@code true}.
      * </ul>
      *
+     * 将当前BitSet与给定的BitSet进行异或运算,会修改当前BitSet
+     *
      * @param  set a bit set
      */
     public void xor(BitSet set) {
@@ -1203,11 +1262,16 @@ public class BitSet implements Cloneable, java.io.Serializable {
         for (int i = 0; i < wordsInCommon; i++)
             words[i] ^= set.words[i];
 
+        /**
+         * 两种情况:
+         *   1) 如果wordsInUse < set.wordsInUse,说明当前BitSet比给定的BitSet短,所以需要将给定的BitSet中多余的部分拷贝到当前BitSet中(因为是异或操作,当前BitSet扩展的部分都是0,给定BitSet多余部分是什么值,异或之后的结果就是什么值,所以直接拷贝给定BitSet的多余部分即可)
+         *   2) 如果wordsInUse >= set.wordsInUse,说明当前BitSet比给定的BitSet长,什么都不需要做
+         */
         // Copy any remaining words
-        if (wordsInCommon < set.wordsInUse)
-            System.arraycopy(set.words, wordsInCommon,
-                             words, wordsInCommon,
-                             set.wordsInUse - wordsInCommon);
+        if (wordsInCommon < set.wordsInUse) {
+            // wordsInCommon < set.wordsInUse,说明当前BitSet比给定的BitSet短,所以需要将给定的BitSet中多余的部分拷贝到当前BitSet中
+            System.arraycopy(set.words, wordsInCommon, words, wordsInCommon, set.wordsInUse - wordsInCommon);
+        }
 
         recalculateWordsInUse();
         checkInvariants();

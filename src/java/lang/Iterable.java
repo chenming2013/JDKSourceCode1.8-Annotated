@@ -37,6 +37,10 @@ import java.util.function.Consumer;
  * <a href="{@docRoot}/../technotes/guides/language/foreach.html">For-each Loop</a>
  * </strong>
  *
+ * <p>
+ * 实现此接口允许对象成为“for-each 循环”语句的目标。
+ * </p>
+ *
  * @param <T> the type of elements returned by the iterator
  *
  * @since 1.5
@@ -45,6 +49,8 @@ import java.util.function.Consumer;
 public interface Iterable<T> {
     /**
      * Returns an iterator over elements of type {@code T}.
+     *
+     * 返回类型为 T 的元素的迭代器
      *
      * @return an Iterator.
      */
@@ -57,6 +63,8 @@ public interface Iterable<T> {
      * actions are performed in the order of iteration (if an iteration order
      * is specified).  Exceptions thrown by the action are relayed to the
      * caller.
+     *
+     * 对可迭代对象的每个元素执行给定的操作，直到所有元素都已处理或操作引发异常。除非实现类另有说明，否则操作按迭代顺序执行（如果指定了迭代顺序）。操作引发的异常会传递给调用者
      *
      * @implSpec
      * <p>The default implementation behaves as if:

@@ -52,6 +52,22 @@ package java.util;
  * <a href="{@docRoot}/../technotes/guides/collections/index.html">
  * Java Collections Framework</a>.
  *
+ * <p>
+ * 此类提供了 Collection 接口的骨架实现，以最小化实现该接口所需的工作量
+ * </p>
+ * <p>
+ * 要实现一个不可修改的集合，程序员只需要扩展这个类并提供 iterator 和 size 方法的实现。（iterator 方法返回的迭代器必须实现 hasNext 和 next。）
+ * </p>
+ * <p>
+ * 要实现一个可修改的集合，程序员还必须重写该类的 add 方法（否则该方法会抛出 UnsupportedOperationException），并且由 iterator 方法返回的迭代器还必须实现其 remove 方法
+ * </p>
+ * <p>
+ * 根据 Collection 接口规范的建议，程序员通常应提供一个 void（无参数）构造函数和 Collection 构造函数。
+ * </p>
+ * <p>
+ * 本类中每个非抽象方法的文档都详细描述了其实现。若所实现的集合允许更高效的实现，则这些方法中的每一个都可以被重写。
+ * </p>
+ *
  * @author  Josh Bloch
  * @author  Neal Gafter
  * @see Collection
@@ -71,14 +87,20 @@ public abstract class AbstractCollection<E> implements Collection<E> {
     /**
      * Returns an iterator over the elements contained in this collection.
      *
+     * 返回该集合中元素的迭代器。
+     *
      * @return an iterator over the elements contained in this collection
      */
     public abstract Iterator<E> iterator();
 
+    // 返回集合中元素的数量
     public abstract int size();
 
     /**
      * {@inheritDoc}
+     *
+     * 如果此集合不包含任何元素，则返回 true
+     * 这个实现返回 size() == 0。
      *
      * <p>This implementation returns <tt>size() == 0</tt>.
      */
@@ -91,6 +113,13 @@ public abstract class AbstractCollection<E> implements Collection<E> {
      *
      * <p>This implementation iterates over the elements in the collection,
      * checking each element in turn for equality with the specified element.
+     *
+     * <p>
+     * 如果此集合包含指定元素，则返回 true。更正式地说，当且仅当此集合包含至少一个元素 e，使得 (o==null ? e==null : o.equals(e)) 时，返回 true。
+     * </p>
+     * <p>
+     * 此实现遍历集合中的元素，依次检查每个元素是否与指定元素相等
+     * </p>
      *
      * @throws ClassCastException   {@inheritDoc}
      * @throws NullPointerException {@inheritDoc}
@@ -130,6 +159,19 @@ public abstract class AbstractCollection<E> implements Collection<E> {
      *     list.add(e);
      * return list.toArray();
      * }</pre>
+     *
+     * <p>
+     * 返回包含此集合中所有元素的数组。如果此集合对其元素通过迭代器返回的顺序作出任何保证，则此方法必须以相同的顺序返回这些元素。
+     * </p>
+     * <p>
+     * 返回的数组将是“安全的”，因为此集合不会保留对它的任何引用。（换句话说，即使此集合由数组支持，该方法也必须分配一个新数组）。因此，调用者可以自由修改返回的数组。
+     * </p>
+     * <p>
+     * 这种方法充当了基于数组的 API 和基于集合的 API 之间的桥梁.
+     * </p>
+     * <p>
+     * 此实现返回一个数组，该数组包含由此集合的迭代器返回的所有元素，顺序相同，存储在数组的连续元素中，从索引 0 开始。返回的数组长度等于迭代器返回的元素数量，即使在迭代过程中此集合的大小发生变化（如果集合允许在迭代期间进行并发修改，可能会发生这种情况）。size 方法仅作为优化提示调用；即使迭代器返回的元素数量不同，也会返回正确的结果。
+     * </p>
      */
     public Object[] toArray() {
         // Estimate size of array; be prepared to see more or fewer elements
