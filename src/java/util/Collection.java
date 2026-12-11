@@ -179,12 +179,16 @@ public interface Collection<E> extends Iterable<E> {
      * contains more than <tt>Integer.MAX_VALUE</tt> elements, returns
      * <tt>Integer.MAX_VALUE</tt>.
      *
+     * 返回此集合中的元素数量。如果此集合包含的元素超过 Integer.MAX_VALUE，则返回 Integer.MAX_VALUE
+     *
      * @return the number of elements in this collection
      */
     int size();
 
     /**
      * Returns <tt>true</tt> if this collection contains no elements.
+     *
+     * 如果此集合不包含任何元素，则返回true
      *
      * @return <tt>true</tt> if this collection contains no elements
      */
@@ -195,6 +199,8 @@ public interface Collection<E> extends Iterable<E> {
      * More formally, returns <tt>true</tt> if and only if this collection
      * contains at least one element <tt>e</tt> such that
      * <tt>(o==null&nbsp;?&nbsp;e==null&nbsp;:&nbsp;o.equals(e))</tt>.
+     *
+     * 如果此集合包含指定元素，则返回 true。更正式地说，当且仅当此集合包含至少一个元素 e，使得 (o==null ? e==null : o.equals(e)) 时，返回 true
      *
      * @param o element whose presence in this collection is to be tested
      * @return <tt>true</tt> if this collection contains the specified
@@ -214,6 +220,8 @@ public interface Collection<E> extends Iterable<E> {
      * (unless this collection is an instance of some class that provides a
      * guarantee).
      *
+     * 返回一个遍历此集合中元素的迭代器。对于返回元素的顺序不提供任何保证（除非此集合是提供顺序保证的某个类的实例）。
+     *
      * @return an <tt>Iterator</tt> over the elements in this collection
      */
     Iterator<E> iterator();
@@ -231,6 +239,16 @@ public interface Collection<E> extends Iterable<E> {
      *
      * <p>This method acts as bridge between array-based and collection-based
      * APIs.
+     *
+     * <p>
+     * 返回包含此集合中所有元素的数组。如果此集合对其元素通过迭代器返回的顺序有任何保证，则此方法必须以相同的顺序返回这些元素。
+     * </p>
+     * <p>
+     * 返回的数组将是“安全的”，因为此集合不会保留对它的任何引用。（换句话说，即使此集合由数组支持，该方法也必须分配一个新数组）。因此，调用者可以自由修改返回的数组。
+     * </p>
+     * <p>
+     * 这种方法充当了基于数组的 API 和基于集合的 API 之间的桥梁
+     * </p>
      *
      * @return an array containing all of the elements in this collection
      */
@@ -269,6 +287,24 @@ public interface Collection<E> extends Iterable<E> {
      * Note that <tt>toArray(new Object[0])</tt> is identical in function to
      * <tt>toArray()</tt>.
      *
+     * <p>
+     * 返回一个包含此集合中所有元素的数组；返回数组的运行时类型是指定数组的类型。如果集合可以存放在指定数组中，则将其返回在该数组中。否则，将分配一个具有指定数组运行时类型且大小为此集合大小的新数组.
+     * </p>
+     * <p>
+     * 如果这个集合能够适合指定的数组并且还有多余空间（即数组的元素比这个集合多），则在集合末尾之后紧接的数组元素将被设置为 null。（仅当调用者知道该集合不包含任何 null 元素时，这对于确定该集合的长度才有用。）
+     * </p>
+     * <p>
+     * 如果这个集合对其迭代器返回元素的顺序作出任何保证，则此方法必须以相同的顺序返回元素
+     * </p>
+     * <p>
+     * 像 toArray() 方法一样，这个方法在基于数组的 API 和基于集合的 API 之间起桥梁作用。此外，这个方法允许精确控制输出数组的运行时类型，并且在某些情况下，可以用来节省分配成本。
+     * </p>
+     * <p>
+     * 假设 x 是一个已知只包含字符串的集合。以下代码可用于将该集合导入到一个新分配的字符串数组中:
+     *  String[] y = x. toArray(new String[0]);
+     * 注意，toArray(new Object[0]) 的功能与 toArray() 相同
+     * </p>
+     *
      * @param <T> the runtime type of the array to contain the collection
      * @param a the array into which the elements of this collection are to be
      *        stored, if it is big enough; otherwise, a new array of the same
@@ -302,6 +338,16 @@ public interface Collection<E> extends Iterable<E> {
      * the invariant that a collection always contains the specified element
      * after this call returns.
      *
+     * <p>
+     * 确保此集合包含指定的元素（可选操作）。如果此集合因调用而发生变化，则返回 true。（如果此集合不允许重复并且已包含指定元素，则返回 false。）
+     * </p>
+     * <p>
+     * 支持此操作的集合可能会对可以添加到该集合的元素施加限制。特别是，一些集合将拒绝添加 null 元素，而其他集合则会对可以添加的元素类型施加限制。集合类应在其文档中清楚地说明对可以添加的元素的任何限制。
+     * </p>
+     * <p>
+     * 如果集合因任何原因拒绝添加特定元素，而不是因为它已经包含该元素，它必须抛出异常（而不是返回 false）。这样可以保持一个不变量，即在此调用返回后，集合总是包含指定的元素。
+     * </p>
+     *
      * @param e element whose presence in this collection is to be ensured
      * @return <tt>true</tt> if this collection changed as a result of the
      *         call
@@ -327,6 +373,8 @@ public interface Collection<E> extends Iterable<E> {
      * <tt>true</tt> if this collection contained the specified element (or
      * equivalently, if this collection changed as a result of the call).
      *
+     * 如果此集合中存在指定元素，则从此集合中移除该元素的单个实例（可选操作）。更正式地说，移除一个元素 e，使得 (o==null ? e==null : o.equals(e))，如果此集合包含一个或多个这样的元素。若此集合包含指定元素（或等价地，如果此次调用导致集合发生了变化），则返回 true。
+     *
      * @param o element to be removed from this collection, if present
      * @return <tt>true</tt> if an element was removed as a result of this call
      * @throws ClassCastException if the type of the specified element
@@ -347,7 +395,9 @@ public interface Collection<E> extends Iterable<E> {
      * Returns <tt>true</tt> if this collection contains all of the elements
      * in the specified collection.
      *
-     * @param  c collection to be checked for containment in this collection
+     * 如果此集合包含指定集合中的所有元素，则返回 true。
+     *
+     * @param  c collection to be checked for containment in this collection  要检查是否包含在此集合中的集合
      * @return <tt>true</tt> if this collection contains all of the elements
      *         in the specified collection
      * @throws ClassCastException if the types of one or more elements
@@ -370,6 +420,8 @@ public interface Collection<E> extends Iterable<E> {
      * (This implies that the behavior of this call is undefined if the
      * specified collection is this collection, and this collection is
      * nonempty.)
+     *
+     * 将指定集合中的所有元素添加到此集合中（可选操作）。如果在操作进行期间修改了指定集合，则此操作的行为未定义。（这意味着如果指定的集合是此集合且此集合非空，则此调用的行为未定义。）
      *
      * @param c collection containing elements to be added to this collection
      * @return <tt>true</tt> if this collection changed as a result of the call
@@ -394,6 +446,8 @@ public interface Collection<E> extends Iterable<E> {
      * specified collection (optional operation).  After this call returns,
      * this collection will contain no elements in common with the specified
      * collection.
+     *
+     * 移除此集合中所有也包含在指定集合中的元素（可选操作）。在此调用返回后，此集合将不包含与指定集合共有的任何元素。
      *
      * @param c collection containing elements to be removed from this collection
      * @return <tt>true</tt> if this collection changed as a result of the
@@ -426,6 +480,8 @@ public interface Collection<E> extends Iterable<E> {
      * support removal then an {@code UnsupportedOperationException} will be
      * thrown on the first matching element.
      *
+     * 移除此集合中满足给定断言的所有元素。在迭代过程中或由断言引发的错误或运行时异常会传递给调用者。
+     *
      * @param filter a predicate which returns {@code true} for elements to be
      *        removed
      * @return {@code true} if any elements were removed
@@ -455,6 +511,9 @@ public interface Collection<E> extends Iterable<E> {
      * this collection all of its elements that are not contained in the
      * specified collection.
      *
+     * 仅保留此集合中包含在指定集合中的元素（可选操作）。换句话说，移除此集合中所有不包含在指定集合中的元素。
+     * 也就是说: 如果当前集合中的元素,也出现在指定集合中,则保留这个元素,否则删除这个元素
+     *
      * @param c collection containing elements to be retained in this collection
      * @return <tt>true</tt> if this collection changed as a result of the call
      * @throws UnsupportedOperationException if the <tt>retainAll</tt> operation
@@ -476,6 +535,8 @@ public interface Collection<E> extends Iterable<E> {
     /**
      * Removes all of the elements from this collection (optional operation).
      * The collection will be empty after this method returns.
+     *
+     * 从此集合中移除所有元素（可选操作）。在此方法返回后，集合将为空。
      *
      * @throws UnsupportedOperationException if the <tt>clear</tt> operation
      *         is not supported by this collection
@@ -510,6 +571,17 @@ public interface Collection<E> extends Iterable<E> {
      * to write a class that correctly implements both the <tt>Set</tt> and
      * <tt>List</tt> interfaces.)
      *
+     * <p>
+     * 将指定的对象与此集合进行相等性比较。
+     * </p>
+     * <p>
+     * 虽然 Collection 接口对 Object.equals 的通用契约没有增加任何规定，但直接实现 Collection 接口的程序员（换句话说，创建一个是 Collection 但不是 Set 或 List 的类）如果选择覆盖 Object.equals，必须小心处理。
+     * 没有必要这样做，最简单的做法是依赖 Object 的实现，但实现者可能希望实现“值比较”以替代默认的“引用比较”。（List 和 Set 接口要求进行这样的值比较。）
+     * </p>
+     * <p>
+     * Object 的通用 equals 方法契约规定，equals 必须是对称的（换句话说，a.equals(b) 当且仅当 b.equals(a)）。List.equals 和 Set.equals 的契约规定，列表仅与其他列表相等，集合仅与其他集合相等。因此，对于一个既不实现 List 接口也不实现 Set 接口的集合类，自定义的 equals 方法在将该集合与任何列表或集合进行比较时必须返回 false。（按同样的逻辑，不可能编写一个既正确实现 Set 接口又正确实现 List 接口的类。）
+     * </p>
+     *
      * @param o object to be compared for equality with this collection
      * @return <tt>true</tt> if the specified object is equal to this
      * collection
@@ -529,6 +601,8 @@ public interface Collection<E> extends Iterable<E> {
      * to satisfy the general contract for the <tt>Object.hashCode</tt> method.
      * In particular, <tt>c1.equals(c2)</tt> implies that
      * <tt>c1.hashCode()==c2.hashCode()</tt>.
+     *
+     * 返回此集合的哈希码值。虽然 Collection 接口对 Object.hashCode 方法的一般契约没有增加任何规定，但程序员应注意，任何重写 Object.equals 方法的类也必须重写 Object.hashCode 方法，以满足 Object.hashCode 方法的一般契约。特别是，c1.equals(c2) 意味着 c1.hashCode()==c2.hashCode()
      *
      * @return the hash code value for this collection
      *

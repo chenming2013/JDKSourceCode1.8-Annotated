@@ -63,8 +63,36 @@ import java.util.function.UnaryOperator;
  * interface.
  *
  * <p>This interface is a member of the
- * <a href="{@docRoot}/../technotes/guides/collections/index.html">
- * Java Collections Framework</a>.
+ * <a href="{@docRoot}/../technotes/guides/collections/index.html">Java Collections Framework</a>.
+ *
+ * <p>
+ * 一个有序集合（也称为序列）。该接口的用户可以精确控制每个元素在列表中插入的位置。用户可以通过整数索引（在列表中的位置）访问元素，并在列表中搜索元素。
+ * </p>
+ * <p>
+ * 与集合不同，列表通常允许重复元素。更正式地说，列表通常允许元素对 e1 和 e2，使得 e1.equals(e2)，并且如果列表允许 null 元素，它们通常允许多个 null 元素.
+ * 有人可能希望实现一个禁止重复的列表，当用户试图插入重复项时抛出运行时异常，这并非不可想象，但我们预计这种用法很少见
+ * </p>
+ * <p>
+ * List 接口在迭代器（iterator）、添加（add）、删除（remove）、equals 和 hashCode 方法的契约上，除了 Collection 接口中指定的内容外，还规定了额外的要求。这里还包括了其他继承方法的声明，以方便使用。
+ * </p>
+ * <p>
+ * List 接口提供了四种方法用于对列表元素进行位置（索引）访问。列表（如 Java 数组）是从零开始的。请注意，对于某些实现（例如 LinkedList 类），这些操作的执行时间可能与索引值成正比。因此，如果调用者不知道具体实现，通常更推荐遍历列表中的元素，而不是通过索引访问。
+ * </p>
+ * <p>
+ * List 接口提供了一种特殊的迭代器，称为 ListIterator，它允许元素插入和替换，以及双向访问，除此之外还提供了 Iterator 接口提供的普通操作。提供了一种方法来获取从列表中指定位置开始的列表迭代器。
+ * </p>
+ * <p>
+ * List 接口提供了两种方法来搜索指定的对象。从性能角度来看，这些方法应该谨慎使用。在许多实现中，它们会执行代价高昂的线性搜索。
+ * </p>
+ * <p>
+ * List 接口提供了两种方法，可以在列表中的任意位置高效地插入和移除多个元素。
+ * </p>
+ * <p>
+ * 注意：虽然列表中包含自身作为元素是允许的，但建议极其小心：在这样的列表上，equals 和 hashCode 方法不再定义良好。
+ * </p>
+ * <p>
+ * 某些列表实现对其可能包含的元素有一定的限制。例如，某些实现禁止空元素，某些则对元素类型有限制。尝试添加不合格的元素会抛出未检查的异常，通常是 NullPointerException 或 ClassCastException。尝试查询不合格元素的存在可能会抛出异常，也可能仅返回 false；一些实现会表现出前者行为，而另一些会表现出后者行为。更一般地说，尝试对不合格元素执行操作，如果该操作完成不会导致将不合格元素插入列表中，则可能会抛出异常，也可能成功，取决于实现的选择。此类异常在该接口的规范中被标记为“可选”。
+ * </p>
  *
  * @param <E> the type of elements in this list
  *
@@ -88,8 +116,9 @@ public interface List<E> extends Collection<E> {
 
     /**
      * Returns the number of elements in this list.  If this list contains
-     * more than <tt>Integer.MAX_VALUE</tt> elements, returns
-     * <tt>Integer.MAX_VALUE</tt>.
+     * more than <tt>Integer.MAX_VALUE</tt> elements, returns <tt>Integer.MAX_VALUE</tt>.
+     *
+     * 返回此列表中的元素数量。如果此列表包含的元素超过 Integer.MAX_VALUE，则返回 Integer.MAX_VALUE。
      *
      * @return the number of elements in this list
      */
@@ -98,6 +127,8 @@ public interface List<E> extends Collection<E> {
     /**
      * Returns <tt>true</tt> if this list contains no elements.
      *
+     * 如果此列表不包含任何元素，则返回真。
+     *
      * @return <tt>true</tt> if this list contains no elements
      */
     boolean isEmpty();
@@ -105,8 +136,9 @@ public interface List<E> extends Collection<E> {
     /**
      * Returns <tt>true</tt> if this list contains the specified element.
      * More formally, returns <tt>true</tt> if and only if this list contains
-     * at least one element <tt>e</tt> such that
-     * <tt>(o==null&nbsp;?&nbsp;e==null&nbsp;:&nbsp;o.equals(e))</tt>.
+     * at least one element <tt>e</tt> such that <tt>(o==null&nbsp;?&nbsp;e==null&nbsp;:&nbsp;o.equals(e))</tt>.
+     *
+     * 如果此列表包含指定的元素，则返回 true。更正式地说，当且仅当此列表至少包含一个元素 e，使得 (o==null ? e==null : o.equals(e)) 时，才返回 true。
      *
      * @param o element whose presence in this list is to be tested
      * @return <tt>true</tt> if this list contains the specified element
@@ -122,6 +154,8 @@ public interface List<E> extends Collection<E> {
     /**
      * Returns an iterator over the elements in this list in proper sequence.
      *
+     * 返回该列表中元素的迭代器，按正确的顺序。
+     *
      * @return an iterator over the elements in this list in proper sequence
      */
     Iterator<E> iterator();
@@ -135,8 +169,17 @@ public interface List<E> extends Collection<E> {
      * allocate a new array even if this list is backed by an array).
      * The caller is thus free to modify the returned array.
      *
-     * <p>This method acts as bridge between array-based and collection-based
-     * APIs.
+     * <p>This method acts as bridge between array-based and collection-based APIs.
+     *
+     * <p>
+     * 返回一个数组，包含此列表中的所有元素，按正确顺序（从第一个到最后一个元素）排列
+     * </p>
+     * <p>
+     * 返回的数组将是“安全的”，因为此列表不会保留对它的任何引用。（换句话说，即使此列表由数组支持，该方法也必须分配一个新数组）。因此，调用者可以自由修改返回的数组
+     * </p>
+     * <p>
+     * 此方法充当基于数组和基于集合的 API 之间的桥梁
+     * </p>
      *
      * @return an array containing all of the elements in this list in proper
      *         sequence
@@ -171,8 +214,20 @@ public interface List<E> extends Collection<E> {
      *     String[] y = x.toArray(new String[0]);
      * }</pre>
      *
-     * Note that <tt>toArray(new Object[0])</tt> is identical in function to
-     * <tt>toArray()</tt>.
+     * Note that <tt>toArray(new Object[0])</tt> is identical in function to <tt>toArray()</tt>.
+     *
+     * <p>
+     * 返回一个包含此集合中所有元素的数组；返回数组的运行时类型是指定数组的类型。如果集合可以存放在指定数组中，则将其返回在其中。否则，将分配一个具有指定数组运行时类型且大小为此集合大小的新数组
+     * </p>
+     * <p>
+     * 如果此集合适合指定的数组并且有多余空间（即数组中的元素多于此集合），则集合结束后数组中紧接的元素将被设置为 null。（仅当调用者知道此集合不包含任何 null 元素时，这在确定此集合的长度时才有用。）
+     * </p>
+     * <p>
+     * 如果这个集合对其元素通过迭代器返回的顺序作出任何保证，则此方法必须以相同的顺序返回这些元素。
+     * </p>
+     * <p>
+     * 像 toArray() 方法一样，此方法充当基于数组的 API 与基于集合的 API 之间的桥梁。此外，此方法允许精确控制输出数组的运行时类型，并且在某些情况下，可用于节省分配成本。
+     * </p>
      *
      * @param a the array into which the elements of this list are to
      *          be stored, if it is big enough; otherwise, a new array of the
@@ -189,8 +244,7 @@ public interface List<E> extends Collection<E> {
     // Modification Operations
 
     /**
-     * Appends the specified element to the end of this list (optional
-     * operation).
+     * Appends the specified element to the end of this list (optional operation).
      *
      * <p>Lists that support this operation may place limitations on what
      * elements may be added to this list.  In particular, some
@@ -198,6 +252,13 @@ public interface List<E> extends Collection<E> {
      * restrictions on the type of elements that may be added.  List
      * classes should clearly specify in their documentation any restrictions
      * on what elements may be added.
+     *
+     * <p>
+     * 将指定的元素追加到此列表的末尾（可选操作）。
+     * </p>
+     * <p>
+     * 支持此操作的列表可能会对可以添加到该列表的元素施加限制。特别是，一些列表会拒绝添加 null 元素，而其他列表则会对可以添加的元素类型施加限制。列表类应在其文档中清楚地说明对可以添加的元素的任何限制。
+     * </p>
      *
      * @param e element to be appended to this list
      * @return <tt>true</tt> (as specified by {@link Collection#add})
@@ -222,6 +283,8 @@ public interface List<E> extends Collection<E> {
      * contained the specified element (or equivalently, if this list changed
      * as a result of the call).
      *
+     * 从此列表中移除指定元素的第一次出现（如果存在的话）（可选操作）。如果此列表不包含该元素，则列表保持不变。更正式地说，移除索引最小的元素 i，使得 (o==null ? get(i)==null : o.equals(get(i)))（如果存在这样的元素）。如果此列表包含指定元素（或者等价地，如果此次调用导致列表发生变化），则返回 true。
+     *
      * @param o element to be removed from this list, if present
      * @return <tt>true</tt> if this list contained the specified element
      * @throws ClassCastException if the type of the specified element
@@ -241,6 +304,8 @@ public interface List<E> extends Collection<E> {
     /**
      * Returns <tt>true</tt> if this list contains all of the elements of the
      * specified collection.
+     *
+     * 如果此列表包含指定集合的所有元素，则返回 true。
      *
      * @param  c collection to be checked for containment in this list
      * @return <tt>true</tt> if this list contains all of the elements of the
@@ -265,6 +330,8 @@ public interface List<E> extends Collection<E> {
      * operation is undefined if the specified collection is modified while
      * the operation is in progress.  (Note that this will occur if the
      * specified collection is this list, and it's nonempty.)
+     *
+     * 将指定集合中的所有元素按指定集合的迭代器返回的顺序附加到此列表的末尾（可选操作）。如果在操作进行期间修改了指定的集合，则此操作的行为未定义。（请注意，如果指定的集合是此列表且非空，则会发生这种情况。）
      *
      * @param c collection containing elements to be added to this list
      * @return <tt>true</tt> if this list changed as a result of the call
@@ -292,6 +359,8 @@ public interface List<E> extends Collection<E> {
      * operation is in progress.  (Note that this will occur if the specified
      * collection is this list, and it's nonempty.)
      *
+     * 将指定集合中的所有元素插入到该列表的指定位置（可选操作）。将当前位置（如果有）及其后续的元素向右移动（增加它们的索引）。新元素将在此列表中按指定集合的迭代器返回的顺序出现。如果在操作进行时修改了指定集合，则该操作的行为未定义。（请注意，如果指定集合是此列表且非空，则会发生这种情况。）
+     *
      * @param index index at which to insert the first element from the
      *              specified collection
      * @param c collection containing elements to be added to this list
@@ -314,6 +383,8 @@ public interface List<E> extends Collection<E> {
      * Removes from this list all of its elements that are contained in the
      * specified collection (optional operation).
      *
+     * 从此列表中移除所有包含在指定集合中的元素（可选操作）。
+     *
      * @param c collection containing elements to be removed from this list
      * @return <tt>true</tt> if this list changed as a result of the call
      * @throws UnsupportedOperationException if the <tt>removeAll</tt> operation
@@ -335,6 +406,8 @@ public interface List<E> extends Collection<E> {
      * specified collection (optional operation).  In other words, removes
      * from this list all of its elements that are not contained in the
      * specified collection.
+     *
+     * 仅保留此列表中包含在指定集合中的元素（可选操作）。换句话说，移除此列表中所有未包含在指定集合中的元素。
      *
      * @param c collection containing elements to be retained in this list
      * @return <tt>true</tt> if this list changed as a result of the call
@@ -369,6 +442,8 @@ public interface List<E> extends Collection<E> {
      * If the list's list-iterator does not support the {@code set} operation
      * then an {@code UnsupportedOperationException} will be thrown when
      * replacing the first element.
+     *
+     * 将此列表的每个元素替换为将运算符应用于该元素的结果。运算符引发的错误或运行时异常会传递给调用者。
      *
      * @param operator the operator to apply to each element
      * @throws UnsupportedOperationException if this list is unmodifiable.
@@ -434,6 +509,16 @@ public interface List<E> extends Collection<E> {
      * Fourth Annual ACM-SIAM Symposium on Discrete Algorithms, pp 467-474,
      * January 1993.
      *
+     * <p>
+     * 根据指定的比较器所引导的顺序对该列表进行排序
+     * </p>
+     * <p>
+     * 此列表中的所有元素必须能够使用指定的比较器相互比较（也就是说，对于列表中的任何元素 e1 和 e2，c.compare(e1, e2) 不得抛出 ClassCastException）。
+     * </p>
+     * <p>
+     * 如果指定的比较器为 null，则此列表中的所有元素必须实现 Comparable 接口，并且应使用元素的自然顺序。
+     * </p>
+     *
      * @param c the {@code Comparator} used to compare list elements.
      *          A {@code null} value indicates that the elements'
      *          {@linkplain Comparable natural ordering} should be used
@@ -462,6 +547,8 @@ public interface List<E> extends Collection<E> {
      * Removes all of the elements from this list (optional operation).
      * The list will be empty after this call returns.
      *
+     * 从此列表中移除所有元素（可选操作）。在此调用返回后，列表将为空。
+     *
      * @throws UnsupportedOperationException if the <tt>clear</tt> operation
      *         is not supported by this list
      */
@@ -481,6 +568,8 @@ public interface List<E> extends Collection<E> {
      * definition ensures that the equals method works properly across
      * different implementations of the <tt>List</tt> interface.
      *
+     * 将指定对象与此列表进行比较以判断是否相等。仅当指定对象也是一个列表、两个列表具有相同的大小，并且两个列表中所有对应的元素对都相等时，才返回true。（如果(e1==null ? e2==null : e1.equals(e2))，则两个元素e1和e2相等。）换句话说，两个列表被定义为相等当且仅当它们包含相同顺序的相同元素。此定义确保了equals方法能够在List接口的不同实现之间正常工作。
+     *
      * @param o the object to be compared for equality with this list
      * @return <tt>true</tt> if the specified object is equal to this list
      */
@@ -499,6 +588,8 @@ public interface List<E> extends Collection<E> {
      * <tt>list1</tt> and <tt>list2</tt>, as required by the general
      * contract of {@link Object#hashCode}.
      *
+     * 返回此列表的哈希码值。列表的哈希码定义为以下计算结果：
+     *
      * @return the hash code value for this list
      * @see Object#equals(Object)
      * @see #equals(Object)
@@ -511,6 +602,8 @@ public interface List<E> extends Collection<E> {
     /**
      * Returns the element at the specified position in this list.
      *
+     * 返回此列表中指定位置的元素
+     *
      * @param index index of the element to return
      * @return the element at the specified position in this list
      * @throws IndexOutOfBoundsException if the index is out of range
@@ -521,6 +614,8 @@ public interface List<E> extends Collection<E> {
     /**
      * Replaces the element at the specified position in this list with the
      * specified element (optional operation).
+     *
+     * 用指定的元素替换此列表中指定位置的元素（可选操作）。
      *
      * @param index index of the element to replace
      * @param element element to be stored at the specified position
@@ -544,6 +639,8 @@ public interface List<E> extends Collection<E> {
      * (if any) and any subsequent elements to the right (adds one to their
      * indices).
      *
+     * 在此列表中的指定位置插入指定元素（可选操作）。将当前位置的元素（如果有）及其后续的元素向右移动（其索引值加一）。
+     *
      * @param index index at which the specified element is to be inserted
      * @param element element to be inserted
      * @throws UnsupportedOperationException if the <tt>add</tt> operation
@@ -565,6 +662,8 @@ public interface List<E> extends Collection<E> {
      * from their indices).  Returns the element that was removed from the
      * list.
      *
+     * 移除此列表中指定位置的元素（可选操作）。将任何后续元素向左移动（其索引减一）。返回从列表中移除的元素。
+     *
      * @param index the index of the element to be removed
      * @return the element previously at the specified position
      * @throws UnsupportedOperationException if the <tt>remove</tt> operation
@@ -583,6 +682,8 @@ public interface List<E> extends Collection<E> {
      * More formally, returns the lowest index <tt>i</tt> such that
      * <tt>(o==null&nbsp;?&nbsp;get(i)==null&nbsp;:&nbsp;o.equals(get(i)))</tt>,
      * or -1 if there is no such index.
+     *
+     * 返回此列表中指定元素首次出现的索引，如果此列表不包含该元素，则返回 -1。更正式地说，返回最小的索引 i，使得 (o==null ? get(i)==null : o.equals(get(i)))，如果没有这样的索引，则返回 -1。
      *
      * @param o element to search for
      * @return the index of the first occurrence of the specified element in
@@ -603,6 +704,8 @@ public interface List<E> extends Collection<E> {
      * <tt>(o==null&nbsp;?&nbsp;get(i)==null&nbsp;:&nbsp;o.equals(get(i)))</tt>,
      * or -1 if there is no such index.
      *
+     * 返回此列表中指定元素最后一次出现的索引，如果此列表不包含该元素，则返回 -1。更正式地说，返回最大的索引 i，使得 (o==null ? get(i)==null : o.equals(get(i)))，如果没有这样的索引，则返回 -1。
+     *
      * @param o element to search for
      * @return the index of the last occurrence of the specified element in
      *         this list, or -1 if this list does not contain the element
@@ -619,8 +722,9 @@ public interface List<E> extends Collection<E> {
     // List Iterators
 
     /**
-     * Returns a list iterator over the elements in this list (in proper
-     * sequence).
+     * Returns a list iterator over the elements in this list (in proper sequence).
+     *
+     * 返回此列表中元素的列表迭代器（按正确顺序）。
      *
      * @return a list iterator over the elements in this list (in proper
      *         sequence)
@@ -634,6 +738,8 @@ public interface List<E> extends Collection<E> {
      * returned by an initial call to {@link ListIterator#next next}.
      * An initial call to {@link ListIterator#previous previous} would
      * return the element with the specified index minus one.
+     *
+     * 返回此列表中元素的列表迭代器（按正确顺序），从列表中指定的位置开始。指定的索引表示初始调用 next 时返回的第一个元素。初始调用 previous 将返回索引减一的元素。
      *
      * @param index index of the first element to be returned from the
      *        list iterator (by a call to {@link ListIterator#next next})
@@ -672,6 +778,22 @@ public interface List<E> extends Collection<E> {
      * any way other than via the returned list.  (Structural modifications are
      * those that change the size of this list, or otherwise perturb it in such
      * a fashion that iterations in progress may yield incorrect results.)
+     *
+     * <p>
+     * ArrayList.subList(fromIndex, toIndex) 返回的是原列表中一段范围的视图（view），不是一份独立的新列表。
+     * 对视图的修改会影响原列表,并且不建议对原列表进行结构性修改,因为修改原列表的结构,导致在操作子列表的时候可能抛出ConcurrentModificationException
+     * </p>
+     * <p>
+     * 返回此列表中指定 fromIndex（包含）到 toIndex（不包含）之间部分的视图。（如果 fromIndex 和 toIndex 相等，则返回的列表为空。）返回的列表由此列表支持，因此返回列表中的非结构性更改会反映在此列表中，反之亦然。返回的列表支持所有可选的列表操作。
+     * </p>
+     * <p>
+     * 该方法消除了对显式范围操作（类似于数组中常见的操作）的需求。任何期望接收列表的操作都可以通过传入子列表视图（而非整个列表）来作为范围操作使用。例如，以下惯用写法可从列表中移除指定范围的元素:
+     *       list. subList(from, to).clear();
+     * 类似的惯用写法也可用于 indexOf(Object) 和 lastIndexOf(Object)，并且 Collections 类中的所有算法均可应用于子列表。
+     * </p>
+     * <p>
+     * 如果底层列表（即此列表）通过除返回列表之外的任何方式进行了结构性修改，则此方法返回的列表的语义将变得未定义。（结构性修改是指改变此列表大小的操作，或以其他可能使正在进行的迭代产生不正确结果的方式干扰列表的操作。）
+     * </p>
      *
      * @param fromIndex low endpoint (inclusive) of the subList
      * @param toIndex high endpoint (exclusive) of the subList

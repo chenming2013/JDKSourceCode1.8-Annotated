@@ -1281,7 +1281,6 @@ public class ArrayList<E> extends AbstractList<E>
      * ArrayList.subList(fromIndex, toIndex) 返回的是原列表中一段范围的视图（view），不是一份独立的新列表。
      * 对视图的修改会影响原列表,并且不建议对原列表进行结构性修改,因为修改原列表的结构,导致在操作子列表的时候可能抛出ConcurrentModificationException
      * </p>
-     *
      * <p>
      * 返回此列表中指定 fromIndex（包含）到 toIndex（不包含）之间部分的视图。（如果 fromIndex 和 toIndex 相等，则返回的列表为空。）返回的列表由此列表支持，因此返回列表中的非结构性更改会反映在此列表中，反之亦然。返回的列表支持所有可选的列表操作。
      * </p>

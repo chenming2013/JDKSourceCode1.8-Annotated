@@ -1,22 +1,53 @@
 package java.lang;
 
-
+/**
+ * Class Object is the root of the class hierarchy. Every class has Object as a superclass. All objects, including arrays, implement the methods of this class
+ *
+ * 类 Object 是类层次结构的根。每个类都有 Object 作为其超类。所有对象，包括数组，都实现该类的方法。
+ *
+ */
 public class Object {
 
     /**
      * 一个本地方法,具体是用C(C++)在DLL中实现的,然后通过JNI调用
+     * 作用: 将 Object 类中的其他 native 方法与 JVM 中的 C/C++ 实现进行绑定（注册）, 告诉 JVM 这些 Java native 方法分别对应哪个 C/C++ 函数
      */
     private static native void registerNatives();
 
     /**
-     * 对象初始化时自动调用此方法
+     * 类加载时自动调用,注册本地方法
      */
     static {
         registerNatives();
     }
 
     /**
-     * 返回此Object的运行时类
+     * Returns the runtime class of this {@code Object}. The returned
+     * {@code Class} object is the object that is locked by {@code
+     * static synchronized} methods of the represented class.
+     *
+     * <p><b>The actual result type is {@code Class<? extends |X|>}
+     * where {@code |X|} is the erasure of the static type of the
+     * expression on which {@code getClass} is called.</b> For
+     * example, no cast is required in this code fragment:</p>
+     *
+     * <p>
+     * {@code Number n = 0;                             }<br>
+     * {@code Class<? extends Number> c = n.getClass(); }
+     * </p>
+     *
+     * <p>
+     * 返回此对象的运行时类。返回的 Class 对象是被所表示类的静态同步方法锁定的对象
+     * </p>
+     * <p>
+     * 实际的结果类型是 Class<? extends |X|>，其中 |X| 是调用 getClass 方法的表达式的静态类型的擦除。例如，在以下代码片段中不需要强制转换：
+     *  Number n = 0;
+     *  Class<? extends Number> c = n. getClass();
+     * </p>
+     *
+     * @return The {@code Class} object that represents the runtime
+     *         class of this object.
+     * @jls 15.8.2 Class Literals
      */
     public final native Class<?> getClass();
 
@@ -33,14 +64,14 @@ public class Object {
     /**
      * 这里比较的是对象的内存地址
      */
-    public boolean equals(Object obj) {
+    public boolean equals(org.omg.CORBA.Object obj) {
         return (this == obj);
     }
 
     /**
      * 本地clone方法,用于对象的复制
      */
-    protected native Object clone() throws CloneNotSupportedException;
+    protected native org.omg.CORBA.Object clone() throws CloneNotSupportedException;
 
     /**
      * 返回该对象的字符串表示,非常重要的方法
