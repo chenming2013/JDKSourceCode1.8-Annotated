@@ -3413,10 +3413,7 @@ public class Collections {
     /**
      * @serial include
      */
-    static class CheckedList<E>
-        extends CheckedCollection<E>
-        implements List<E>
-    {
+    static class CheckedList<E> extends CheckedCollection<E>  implements List<E> {
         private static final long serialVersionUID = 65247728283967356L;
         final List<E> list;
 
@@ -3499,9 +3496,7 @@ public class Collections {
     /**
      * @serial include
      */
-    static class CheckedRandomAccessList<E> extends CheckedList<E>
-                                            implements RandomAccess
-    {
+    static class CheckedRandomAccessList<E> extends CheckedList<E> implements RandomAccess {
         private static final long serialVersionUID = 1638200125423088369L;
 
         CheckedRandomAccessList(List<E> list, Class<E> type) {
@@ -3509,8 +3504,7 @@ public class Collections {
         }
 
         public List<E> subList(int fromIndex, int toIndex) {
-            return new CheckedRandomAccessList<>(
-                    list.subList(fromIndex, toIndex), type);
+            return new CheckedRandomAccessList<>(list.subList(fromIndex, toIndex), type);
         }
     }
 

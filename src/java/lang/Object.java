@@ -52,26 +52,57 @@ public class Object {
     public final native Class<?> getClass();
 
     /**
+     * Returns a hash code value for the object. This method is
+     * supported for the benefit of hash tables such as those provided by
+     * {@link java.util.HashMap}.
+     * <p>
+     * The general contract of {@code hashCode} is:
+     * <ul>
+     * <li>Whenever it is invoked on the same object more than once during
+     *     an execution of a Java application, the {@code hashCode} method
+     *     must consistently return the same integer, provided no information
+     *     used in {@code equals} comparisons on the object is modified.
+     *     This integer need not remain consistent from one execution of an
+     *     application to another execution of the same application.
+     * <li>If two objects are equal according to the {@code equals(Object)}
+     *     method, then calling the {@code hashCode} method on each of
+     *     the two objects must produce the same integer result.
+     * <li>It is <em>not</em> required that if two objects are unequal
+     *     according to the {@link java.lang.Object#equals(java.lang.Object)}
+     *     method, then calling the {@code hashCode} method on each of the
+     *     two objects must produce distinct integer results.  However, the
+     *     programmer should be aware that producing distinct integer results
+     *     for unequal objects may improve the performance of hash tables.
+     * </ul>
+     * <p>
+     * As much as is reasonably practical, the hashCode method defined by class {@code Object} does return distinct integers for distinct
+     * objects. (This is typically implemented by converting the internal address of the object into an integer, but this implementation
+     * technique is not required by the Java&trade; programming language.)
+     *
      * hashCode的常规协定是：
      * 1.在java应用程序执行期间,在对同一对象多次调用hashCode()方法时,必须一致地返回相同的整数,前提是将对象进行equals比较时所用的信息没有被修改。
      * 从某一应用程序的一次执行到同一应用程序的另一次执行,该整数无需保持一致。
      * 2.如果根据equals(object)方法,两个对象是相等的,那么对这两个对象中的每个对象调用hashCode方法都必须生成相同的整数结果。
      * 3.如果根据equals(java.lang.Object)方法,两个对象不相等,那么对这两个对象中的任一对象上调用hashCode()方法不要求一定生成不同的整数结果。
      * 但是,程序员应该意识到,为不相等的对象生成不同整数结果可以提高哈希表的性能。
+     *
+     * @return  a hash code value for this object.
+     * @see     java.lang.Object#equals(java.lang.Object)
+     * @see     java.lang.System#identityHashCode
      */
     public native int hashCode();
 
     /**
      * 这里比较的是对象的内存地址
      */
-    public boolean equals(org.omg.CORBA.Object obj) {
+    public boolean equals(Object obj) {
         return (this == obj);
     }
 
     /**
      * 本地clone方法,用于对象的复制
      */
-    protected native org.omg.CORBA.Object clone() throws CloneNotSupportedException;
+    protected native Object clone() throws CloneNotSupportedException;
 
     /**
      * 返回该对象的字符串表示,非常重要的方法
