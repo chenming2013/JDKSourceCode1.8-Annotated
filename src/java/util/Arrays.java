@@ -3823,6 +3823,29 @@ public class Arrays {
             return a.clone();
         }
 
+        /**
+         * @Override
+         * public Object[] toArray() {
+         *     return Arrays.copyOf(a, a.length, Object[].class);
+         * }
+         * 在更高版本中, toArray()方法的实现改为了上面的代码
+         * 这是因为 toArray() 方法约定了返回 Object[], 但是如果a是String[]或者其他类型的数据, 实际运行时返回的类型不是 Object[]
+         * 这也是 有一些代码判断 是不是Object[]的防御性变成, 可以搜索一下JDK8的源码, 发现这样的代码还不少, 如 ArrayList源码中就有如下这段
+         *      public ArrayList(Collection<? extends E> c) {
+         *         elementData = c.toArray();
+         *         if ((size = elementData.length) != 0) {
+         *             // c.toarray可能（错误地）不返回Object[]（见JAVA BUG编号6260652）
+         *             if (elementData.getClass() != Object[].class) {
+         *                 elementData = Arrays.copyOf(elementData, size, Object[].class);
+         *             }
+         *         } else {
+         *             // 使用空数组
+         *             this.elementData = EMPTY_ELEMENTDATA;
+         *         }
+         *     }
+         *
+         */
+
         @Override
         @SuppressWarnings("unchecked")
         public <T> T[] toArray(T[] a) {

@@ -229,7 +229,7 @@ public class ArrayList<E> extends AbstractList<E>
     public ArrayList(Collection<? extends E> c) {
         elementData = c.toArray();
         if ((size = elementData.length) != 0) {
-            // c.toarray可能（错误地）不返回对象[]（见JAVA BUG编号6260652）
+            // c.toarray可能（错误地）不返回Object[]（见JAVA BUG编号6260652）
             if (elementData.getClass() != Object[].class) {
                 elementData = Arrays.copyOf(elementData, size, Object[].class);
             }

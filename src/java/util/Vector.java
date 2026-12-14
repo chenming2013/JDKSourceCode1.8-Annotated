@@ -77,6 +77,22 @@ import java.util.function.UnaryOperator;
  * implementation is not needed, it is recommended to use {@link
  * ArrayList} in place of {@code Vector}.
  *
+ * <p>
+ * Vector 类实现了一个可增长的对象数组。像数组一样，它包含可以使用整数索引访问的组件。然而，Vector 的大小可以根据需要增大或缩小，以容纳在 Vector 创建后添加和移除的项目。
+ * </p>
+ * <p>
+ * 每个Vector都通过维护capacity和capacityIncrement来优化存储管理。capacity总是至少与Vector大小一样大；它通常更大，因为当Vector中添加组件时，Vector的存储会按容量增量的大小分块增加。应用程序可以在插入大量组件之前增加Vector的capacity；这可以减少增量重新分配的次数。
+ * </p>
+ * <p>
+ * 这个类的 iterator 和 listIterator 方法返回的迭代器是快速失败的：如果在迭代器创建之后的任何时间，向量被结构性修改，除非通过迭代器自身的 remove 或 add 方法，否则迭代器会抛出 ConcurrentModificationException。因此，在面对并发修改时，迭代器能迅速且干净地失败，而不会在未来某个未确定的时间冒任意的、非确定性的行为风险。elements 方法返回的枚举不是快速失败的。
+ * </p>
+ * <p>
+ * 请注意，迭代器的快速失败行为不能得到保证，因为一般来说，在存在未同步的并发修改时，不可能做出任何严格保证。快速失败迭代器是在尽力而为的基础上抛出 ConcurrentModificationException。因此，编写依赖此异常来保证程序正确性的程序是错误的：迭代器的快速失败行为应仅用于检测错误。
+ * </p>
+ * <p>
+ * 从 Java 2 平台 v1.2 开始，这个类被改造为实现 List 接口，使其成为 Java 集合框架的一员。与新的集合实现不同，Vector 是同步的。如果不需要线程安全的实现，建议使用 ArrayList 替代 Vector。
+ * </p>
+ *
  * @author  Lee Boynton
  * @author  Jonathan Payne
  * @see Collection
@@ -94,6 +110,10 @@ public class Vector<E>
      *
      * <p>Any array elements following the last element in the Vector are null.
      *
+     * 存储元素的数组
+     * capacity就是elementData的大小, 即 elementData.length()
+     * size/elementCount是elementData实际存储元素的个数
+     *
      * @serial
      */
     protected Object[] elementData;
@@ -102,6 +122,8 @@ public class Vector<E>
      * The number of valid components in this {@code Vector} object.
      * Components {@code elementData[0]} through
      * {@code elementData[elementCount-1]} are the actual items.
+     *
+     * 记录 elementData 中实际存储元素的个数, 也就是size
      *
      * @serial
      */
@@ -113,6 +135,8 @@ public class Vector<E>
      * the capacity increment is less than or equal to zero, the capacity
      * of the vector is doubled each time it needs to grow.
      *
+     * 当Vector中元素的个数(size/elementCount)超过其容量(capacity)时，Vector的容量(capacity)自动增加的数量。如果Vector增量小于或等于零，则每次Vector需要增长时，其容量都会加倍。
+     *
      * @serial
      */
     protected int capacityIncrement;
@@ -123,6 +147,8 @@ public class Vector<E>
     /**
      * Constructs an empty vector with the specified initial capacity and
      * capacity increment.
+     *
+     * 构造一个具有指定初始容量和容量增量的空Vector
      *
      * @param   initialCapacity     the initial capacity of the vector
      * @param   capacityIncrement   the amount by which the capacity is
@@ -143,6 +169,8 @@ public class Vector<E>
      * Constructs an empty vector with the specified initial capacity and
      * with its capacity increment equal to zero.
      *
+     * 构造一个具有指定初始容量且增量为零的空Vector
+     *
      * @param   initialCapacity   the initial capacity of the vector
      * @throws IllegalArgumentException if the specified initial capacity
      *         is negative
@@ -153,8 +181,9 @@ public class Vector<E>
 
     /**
      * Constructs an empty vector so that its internal data array
-     * has size {@code 10} and its standard capacity increment is
-     * zero.
+     * has size {@code 10} and its standard capacity increment is zero.
+     *
+     * 构造一个空Vector，使其内部数据数组的大小为10，并且其标准增量为零
      */
     public Vector() {
         this(10);
@@ -164,6 +193,8 @@ public class Vector<E>
      * Constructs a vector containing the elements of the specified
      * collection, in the order they are returned by the collection's
      * iterator.
+     *
+     * 构造一个Vector，其中包含指定集合的元素，按照集合的迭代器返回的顺序排列。
      *
      * @param c the collection whose elements are to be placed into this
      *       vector
@@ -182,6 +213,8 @@ public class Vector<E>
      * Copies the components of this vector into the specified array.
      * The item at index {@code k} in this vector is copied into
      * component {@code k} of {@code anArray}.
+     *
+     * 将此Vector中的元素复制到指定的数组中。此Vector中索引为 k 的项会被复制到 anArray 的第 k 个位置。
      *
      * @param  anArray the array into which the components get copied
      * @throws NullPointerException if the given array is null
@@ -202,6 +235,11 @@ public class Vector<E>
      * its internal data array, kept in the field {@code elementData},
      * with a smaller one. An application can use this operation to
      * minimize the storage of a vector.
+     *
+     * 缩容方法
+     * 将此Vector的容量(capacity)修剪为Vector的当前大小(指的是实际存放元素的个数)。
+     * 如果此Vector的容量(capacity)大于其当前大小(size/elementCount)，则通过将保存在元素 elementData 字段中的内部数据数组替换为较小的数组，使Vector变为等于大小。应用程序可以使用此操作来最小化Vector的存储。
+     *
      */
     public synchronized void trimToSize() {
         modCount++;
@@ -225,6 +263,13 @@ public class Vector<E>
      * the new capacity will be twice the old capacity; but if this new size
      * is still smaller than {@code minCapacity}, then the new capacity will
      * be {@code minCapacity}.
+     *
+     * <p>
+     * 如果必要，增加此Vector的容量，以确保它至少可以容纳由最小容量参数指定的组件数量。
+     * </p>
+     * <p>
+     * 如果此Vector的当前容量小于最小容量（minCapacity），则通过用更大的内部数据数组（保存在元素字段 elementData 中）替换当前数组来增加其容量。新数据数组的大小将是旧大小 + capacityIncrement，除非 capacityIncrement 的值小于或等于零，在这种情况下，新容量将为旧容量的两倍；但如果这个新大小仍然小于最小容量，那么新容量将为最小容量（minCapacity）。
+     * </p>
      *
      * @param minCapacity the desired minimum capacity
      */
@@ -260,12 +305,19 @@ public class Vector<E>
     private void grow(int minCapacity) {
         // overflow-conscious code
         int oldCapacity = elementData.length;
-        int newCapacity = oldCapacity + ((capacityIncrement > 0) ?
-                                         capacityIncrement : oldCapacity);
-        if (newCapacity - minCapacity < 0)
+        /**
+         * 如果 capacityIncrement > 0, 新容量(newCapacity) = oldCapacity + capacityIncrement
+         * 如果 capacityIncrement<= 0, 新容量(newCapacity) = oldCapacity + oldCapacity
+         */
+        int newCapacity = oldCapacity + ((capacityIncrement > 0) ? capacityIncrement : oldCapacity);
+        if (newCapacity - minCapacity < 0) {
+            // 如果 新容量(newCapacity) 还是小于要求的 minCapacity, 那么新容量(newCapacity)就以指定的 minCapacity 为准
             newCapacity = minCapacity;
-        if (newCapacity - MAX_ARRAY_SIZE > 0)
+        }
+        if (newCapacity - MAX_ARRAY_SIZE > 0) {
+            // 如果 新容量(newCapacity) > MAX_ARRAY_SIZE
             newCapacity = hugeCapacity(minCapacity);
+        }
         elementData = Arrays.copyOf(elementData, newCapacity);
     }
 
@@ -282,6 +334,8 @@ public class Vector<E>
      * current size, new {@code null} items are added to the end of
      * the vector. If the new size is less than the current size, all
      * components at index {@code newSize} and greater are discarded.
+     *
+     * 设置此Vector的大小。如果新大小大于当前大小，则在Vector末尾添加新的空项。如果新大小小于当前大小，则丢弃所有索引为 newSize 及更大的元素
      *
      * @param  newSize   the new size of this vector
      * @throws ArrayIndexOutOfBoundsException if the new size is negative
@@ -301,6 +355,8 @@ public class Vector<E>
     /**
      * Returns the current capacity of this vector.
      *
+     * 返回此Vector的当前容量
+     *
      * @return  the current capacity (the length of its internal
      *          data array, kept in the field {@code elementData}
      *          of this vector)
@@ -312,6 +368,8 @@ public class Vector<E>
     /**
      * Returns the number of components in this vector.
      *
+     * 返回该Vector中的元素个数
+     *
      * @return  the number of components in this vector
      */
     public synchronized int size() {
@@ -320,6 +378,8 @@ public class Vector<E>
 
     /**
      * Tests if this vector has no components.
+     *
+     * 判断Vector中是否有元素
      *
      * @return  {@code true} if and only if this vector has
      *          no components, that is, its size is zero;
@@ -334,6 +394,8 @@ public class Vector<E>
      * returned {@code Enumeration} object will generate all items in
      * this vector. The first item generated is the item at index {@code 0},
      * then the item at index {@code 1}, and so on.
+     *
+     * 返回此Vector的元素的枚举。返回的 Enumeration 对象将生成此Vector中的所有项。首先生成的是索引 0 处的项，然后是索引 1 处的项，依此类推
      *
      * @return  an enumeration of the components of this vector
      * @see     Iterator
@@ -363,6 +425,8 @@ public class Vector<E>
      * contains at least one element {@code e} such that
      * <tt>(o==null&nbsp;?&nbsp;e==null&nbsp;:&nbsp;o.equals(e))</tt>.
      *
+     * 如果此Vector包含指定元素，则返回 true。更正式地说，当且仅当此向量包含至少一个满足 (o==null ? e==null : o.equals(e)) 条件的元素 e 时，返回 true。
+     *
      * @param o element whose presence in this vector is to be tested
      * @return {@code true} if this vector contains the specified element
      */
@@ -376,6 +440,8 @@ public class Vector<E>
      * More formally, returns the lowest index {@code i} such that
      * <tt>(o==null&nbsp;?&nbsp;get(i)==null&nbsp;:&nbsp;o.equals(get(i)))</tt>,
      * or -1 if there is no such index.
+     *
+     * 返回指定元素在此Vector中首次出现的索引；如果此向量不包含该元素，则返回 -1。更正式地说，返回满足 (o==null ? get(i)==null : o.equals(get(i))) 条件的最小索引 i；如果不存在这样的索引，则返回 -1
      *
      * @param o element to search for
      * @return the index of the first occurrence of the specified element in
@@ -392,6 +458,8 @@ public class Vector<E>
      * More formally, returns the lowest index {@code i} such that
      * <tt>(i&nbsp;&gt;=&nbsp;index&nbsp;&amp;&amp;&nbsp;(o==null&nbsp;?&nbsp;get(i)==null&nbsp;:&nbsp;o.equals(get(i))))</tt>,
      * or -1 if there is no such index.
+     *
+     * 返回指定元素在此向量中首次出现的索引，搜索从指定索引处开始向前进行；如果未找到该元素，则返回 -1。更正式地说，返回满足 (i >= index && (o==null ? get(i)==null : o.equals(get(i)))) 条件的最小索引 i；如果不存在这样的索引，则返回 -1。
      *
      * @param o element to search for
      * @param index index to start searching from
@@ -421,6 +489,8 @@ public class Vector<E>
      * <tt>(o==null&nbsp;?&nbsp;get(i)==null&nbsp;:&nbsp;o.equals(get(i)))</tt>,
      * or -1 if there is no such index.
      *
+     * 返回指定元素在此向量中最后一次出现的索引；如果此向量不包含该元素，则返回 -1。更正式地说，返回满足 (o==null ? get(i)==null : o.equals(get(i))) 条件的最大索引 i；如果不存在这样的索引，则返回 -1。
+     *
      * @param o element to search for
      * @return the index of the last occurrence of the specified element in
      *         this vector, or -1 if this vector does not contain the element
@@ -436,6 +506,8 @@ public class Vector<E>
      * More formally, returns the highest index {@code i} such that
      * <tt>(i&nbsp;&lt;=&nbsp;index&nbsp;&amp;&amp;&nbsp;(o==null&nbsp;?&nbsp;get(i)==null&nbsp;:&nbsp;o.equals(get(i))))</tt>,
      * or -1 if there is no such index.
+     *
+     * 返回指定元素在此向量中最后一次出现的索引，搜索从指定索引处开始向后进行；如果未找到该元素，则返回 -1。更正式地说，返回满足 (i <= index && (o==null ? get(i)==null : o.equals(get(i)))) 条件的最大索引 i；如果不存在这样的索引，则返回 -1。
      *
      * @param o element to search for
      * @param index index to start searching backwards from
@@ -467,6 +539,13 @@ public class Vector<E>
      * <p>This method is identical in functionality to the {@link #get(int)}
      * method (which is part of the {@link List} interface).
      *
+     * <p>
+     * 返回指定索引处的元素
+     * </p>
+     * <p>
+     * 此方法在功能上与 get(int) 方法（属于 List 接口的一部分）完全相同。
+     * </p>
+     *
      * @param      index   an index into this vector
      * @return     the component at the specified index
      * @throws ArrayIndexOutOfBoundsException if the index is out of range
@@ -484,6 +563,8 @@ public class Vector<E>
      * Returns the first component (the item at index {@code 0}) of
      * this vector.
      *
+     * 获取Vector中第一个元素
+     *
      * @return     the first component of this vector
      * @throws NoSuchElementException if this vector has no components
      */
@@ -496,6 +577,8 @@ public class Vector<E>
 
     /**
      * Returns the last component of the vector.
+     *
+     * 获取Vector中最后一个元素
      *
      * @return  the last component of the vector, i.e., the component at index
      *          <code>size()&nbsp;-&nbsp;1</code>.
@@ -522,6 +605,16 @@ public class Vector<E>
      * {@code set} method reverses the order of the parameters, to more closely
      * match array usage.  Note also that the {@code set} method returns the
      * old value that was stored at the specified position.
+     *
+     * <p>
+     * 将此Vector中指定索引处的元素设置为指定的对象。该位置原先的元素将被覆盖。
+     * </p>
+     * <p>
+     * 索引必须是一个大于或等于 0 且小于Vector当前大小的值
+     * </p>
+     * <p>
+     * 此方法在功能上与 set(int, E) 方法（属于 List 接口的一部分）完全相同。请注意，set 方法颠倒了参数的顺序，以更贴近数组的用法。另请注意，set 方法会返回原先存储在指定位置上的旧值。
+     * </p>
      *
      * @param      obj     what the component is to be set to
      * @param      index   the specified index
@@ -550,6 +643,16 @@ public class Vector<E>
      * method (which is part of the {@link List} interface).  Note that the
      * {@code remove} method returns the old value that was stored at the
      * specified position.
+     *
+     * <p>
+     * 删除指定索引处的元素。此Vector中索引大于或等于指定索引的每个元素都会向下移动，使其索引比原先的值小 1。此Vector的大小减 1。
+     * </p>
+     * <p>
+     * 索引必须是一个大于或等于 0 且小于向量当前大小的值
+     * </p>
+     * <p>
+     * 此方法在功能上与 remove(int) 方法（属于 List 接口的一部分）完全相同。请注意，remove 方法会返回原先存储在指定位置上的旧值。
+     * </p>
      *
      * @param      index   the index of the object to remove
      * @throws ArrayIndexOutOfBoundsException if the index is out of range
@@ -590,6 +693,16 @@ public class Vector<E>
      * {@code add} method reverses the order of the parameters, to more closely
      * match array usage.
      *
+     * <p>
+     * 将指定对象作为组件插入此Vector中指定的索引处。此Vector中索引大于或等于指定索引的每个组件都会向上移动，使其索引比原先的值大 1。
+     * </p>
+     * <p>
+     * 索引必须是一个大于或等于 0 且小于或等于向量当前大小的值。（如果索引等于向量当前大小，则新元素会被追加到该向量的末尾。）
+     * </p>
+     * <p>
+     * 此方法在功能上与 add(int, E) 方法（属于 List 接口的一部分）完全相同。请注意，add 方法颠倒了参数的顺序，以更贴近数组的用法。
+     * </p>
+     *
      * @param      obj     the component to insert
      * @param      index   where to insert the new component
      * @throws ArrayIndexOutOfBoundsException if the index is out of range
@@ -616,6 +729,13 @@ public class Vector<E>
      * {@link #add(Object) add(E)}
      * method (which is part of the {@link List} interface).
      *
+     * <p>
+     * 将指定组件添加到此向量的末尾，使其大小加 1。如果其大小变得大于其容量，则此向量的容量会增加。
+     * </p>
+     * <p>
+     * 此方法在功能上与 add(E) 方法（属于 List 接口的一部分）完全相同。
+     * </p>
+     *
      * @param   obj   the component to be added
      */
     public synchronized void addElement(E obj) {
@@ -635,12 +755,20 @@ public class Vector<E>
      * {@link #remove(Object)} method (which is part of the
      * {@link List} interface).
      *
+     * <p>
+     * 从此Vector中移除该参数的第一个（索引最低的）出现位置。如果在该Vector中找到该对象，则Vector中索引大于或等于该对象索引的每个组件都会向下移动，使其索引比原先的值小 1。
+     * </p>
+     * <p>
+     * 此方法在功能上与 remove(Object) 方法（属于 List 接口的一部分）完全相同。
+     * </p>
+     *
      * @param   obj   the component to be removed
      * @return  {@code true} if the argument was a component of this
      *          vector; {@code false} otherwise.
      */
     public synchronized boolean removeElement(Object obj) {
         modCount++;
+        // 先查找
         int i = indexOf(obj);
         if (i >= 0) {
             removeElementAt(i);
@@ -654,6 +782,13 @@ public class Vector<E>
      *
      * <p>This method is identical in functionality to the {@link #clear}
      * method (which is part of the {@link List} interface).
+     *
+     * <p>
+     * 从此Vector中移除所有组件，并将其大小设置为零。
+     * </p>
+     * <p>
+     * 此方法在功能上与 clear 方法（属于 List 接口的一部分）完全相同。
+     * </p>
      */
     public synchronized void removeAllElements() {
         modCount++;
@@ -668,6 +803,8 @@ public class Vector<E>
      * Returns a clone of this vector. The copy will contain a
      * reference to a clone of the internal data array, not a reference
      * to the original internal data array of this {@code Vector} object.
+     *
+     * 返回此Vector的克隆。副本将包含对内部数据数组克隆的引用，而不是对此 Vector 对象原始内部数据数组的引用
      *
      * @return  a clone of this vector
      */
@@ -685,8 +822,9 @@ public class Vector<E>
     }
 
     /**
-     * Returns an array containing all of the elements in this Vector
-     * in the correct order.
+     * Returns an array containing all of the elements in this Vector in the correct order.
+     *
+     * 返回一个数组，其中按正确顺序包含此 Vector 中的所有元素。
      *
      * @since 1.2
      */
