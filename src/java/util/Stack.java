@@ -52,6 +52,10 @@ package java.util;
  * Deque 接口及其实现提供了更完整、更一致的 LIFO 栈操作，应优先使用它们而不是本类。例如：
  *  Deque<Integer> stack = new ArrayDeque<Integer>();
  * </p>
+ * <p>
+ * 个人认为JDK中Stack类处理的不是很好, 因为Stack继承了Vector, 就会有许多Vector类的方法, 但这些方法对于栈的概念来说不合适
+ * 如果要服用之前的代码, 比较好的方式应该是委派
+ * </p>
  *
  * @author  Jonathan Payne
  * @since   JDK1.0
