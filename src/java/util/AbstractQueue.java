@@ -89,6 +89,13 @@ public abstract class AbstractQueue<E>
      * <p>This implementation returns <tt>true</tt> if <tt>offer</tt> succeeds,
      * else throws an <tt>IllegalStateException</tt>.
      *
+     * <p>
+     * 如果可以立即在不违反容量限制的情况下插入指定元素，则将其插入此队列，插入成功返回 true，如果当前没有可用空间，则抛出 IllegalStateException。
+     * </p>
+     * <p>
+     * 如果 offer 成功，则此实现返回 true，否则抛出 IllegalStateException。
+     * </p>
+     *
      * @param e the element to add
      * @return <tt>true</tt> (as specified by {@link Collection#add})
      * @throws IllegalStateException if the element cannot be added at this
@@ -112,8 +119,14 @@ public abstract class AbstractQueue<E>
      * from {@link #poll poll} only in that it throws an exception if this
      * queue is empty.
      *
-     * <p>This implementation returns the result of <tt>poll</tt>
-     * unless the queue is empty.
+     * <p>This implementation returns the result of <tt>poll</tt> unless the queue is empty.
+     *
+     * <p>
+     * 检索并移除此队列的头部。此方法与 poll 的区别仅在于，如果此队列为空，它会抛出异常。
+     * </p>
+     * <p>
+     * 这个实现返回 poll 的结果，除非队列为空。
+     * </p>
      *
      * @return the head of this queue
      * @throws NoSuchElementException if this queue is empty
@@ -131,8 +144,14 @@ public abstract class AbstractQueue<E>
      * differs from {@link #peek peek} only in that it throws an exception if
      * this queue is empty.
      *
-     * <p>This implementation returns the result of <tt>peek</tt>
-     * unless the queue is empty.
+     * <p>This implementation returns the result of <tt>peek</tt> unless the queue is empty.
+     *
+     * <p>
+     * 检索但不移除此队列的头部。此方法与 peek 的区别在于，如果此队列为空，它会抛出异常。
+     * </p>
+     * <p>
+     * 这个实现返回 peek 的结果，除非队列为空。
+     * </p>
      *
      * @return the head of this queue
      * @throws NoSuchElementException if this queue is empty
@@ -149,8 +168,15 @@ public abstract class AbstractQueue<E>
      * Removes all of the elements from this queue.
      * The queue will be empty after this call returns.
      *
-     * <p>This implementation repeatedly invokes {@link #poll poll} until it
-     * returns <tt>null</tt>.
+     * <p>This implementation repeatedly invokes {@link #poll poll} until it returns <tt>null</tt>.
+     *
+     * <p>
+     * 从此队列中移除所有元素。此调用返回后，队列将为空。
+     * </p>
+     * <p>
+     * 此实现会重复调用 poll 直到其返回 null。
+     * </p>
+     *
      */
     public void clear() {
         while (poll() != null)
@@ -171,6 +197,15 @@ public abstract class AbstractQueue<E>
      * <tt>null</tt> element) may result in only some of the elements
      * having been successfully added when the associated exception is
      * thrown.
+     *
+     * <p>
+     * 将指定集合中的所有元素添加到此队列。如果指定要添加的集合是自身会导致 IllegalArgumentException。
+     * 此外，如果在操作进行期间对指定的集合进行修改，则该操作的行为是未定义的
+     * </p>
+     * <p>
+     * 此实现遍历指定的集合，并将迭代器返回的每个元素依次添加到此队列中.
+     * 在尝试添加一个元素（特别是包括一个空元素）时遇到运行时异常，可能导致在抛出相关异常时，只有部分元素被成功添加。
+     * </p>
      *
      * @param c collection containing elements to be added to this queue
      * @return <tt>true</tt> if this queue changed as a result of the call

@@ -5504,6 +5504,13 @@ public class Collections {
      * implemented as a sequence of {@link Deque#addFirst addFirst}
      * invocations on the backing deque.
      *
+     * <p>
+     * 返回一个将双端队列（Deque）视为后进先出（Lifo, 栈的特性）队列的视图。方法 add 映射为 push，方法 remove 映射为 pop，依此类推。当您希望使用需要队列的方法但需要 Lifo 顺序时，这种视图可能会很有用
+     * </p>
+     * <p>
+     * 通过此方法返回的队列上的每个方法调用都会在支持的双端队列上产生恰好一次方法调用，有一个例外。addAll 方法被实现为对支持的双端队列的一系列 addFirst 调用。
+     * </p>
+     *
      * @param  <T> the class of the objects in the deque
      * @param deque the deque
      * @return the queue
