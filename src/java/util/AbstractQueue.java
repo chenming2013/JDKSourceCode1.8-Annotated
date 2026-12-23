@@ -57,6 +57,15 @@ package java.util;
  * <a href="{@docRoot}/../technotes/guides/collections/index.html">
  * Java Collections Framework</a>.
  *
+ * <p>
+ * 此类提供了一些队列操作的骨架实现。当基础实现不允许空元素时，此类中的实现是合适的。方法 add、remove 和 element 分别基于 offer、poll 和 peek，但在失败时抛出异常，而不是通过返回 false 或 null 来表示失败。
+ * </p>
+ * <p>
+ * 扩展此类的队列实现必须至少定义一个方法 Queue.offer，该方法不允许插入空元素，以及方法 Queue.peek、Queue.poll、Collection.size 和 Collection.iterator
+ * </p>
+ *
+ *
+ *
  * @since 1.5
  * @author Doug Lea
  * @param <E> the type of elements held in this collection

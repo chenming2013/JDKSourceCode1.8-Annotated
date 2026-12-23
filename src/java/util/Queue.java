@@ -129,6 +129,36 @@ package java.util;
  * <a href="{@docRoot}/../technotes/guides/collections/index.html">
  * Java Collections Framework</a>.
  *
+ * <p>
+ * 一种专为 "在处理元素之前保存元素" 而设计的集合。除了基本的 Collection 操作之外，队列还提供了额外的插入(入队)、提取(出队)与检查(查看队首元素)操作。
+ * 这些方法中的每一种都有两种形式：一种在操作失败时抛出异常，另一种返回一个特殊值（根据操作的不同，可能是 null 或 false）。
+ * 后一种插入操作形式是专门为有容量限制的队列实现而设计的，在大多数实现中，插入操作不会失败。
+ *              Throws exception        Returns special value
+ * Insert       add(e)                  offer(e)
+ * Remove       remove()                poll()
+ * Examin       element()               peek()
+ * </p>
+ * <p>
+ * 队列通常，但不一定，会以先进先出（FIFO）的方式排列元素。例外情况包括优先队列，它根据提供的比较器或元素的自然顺序对元素进行排序，以及后进先出（LIFO）队列（或栈），它们按后进先出顺序对元素进行排序。
+ * 无论使用何种排序，队列的头部元素是通过调用 remove() 或 poll() 会被移除的那个元素.在 FIFO 队列中，所有新元素都插入到队列的尾部。其他类型的队列可能使用不同的放置规则。每个队列实现都必须指定其排序属性.
+ * </p>
+ * <p>
+ * offer 方法在可能的情况下插入一个元素，否则返回 false。这不同于 Collection.add 方法，后者只有通过抛出未检查的异常才可能添加元素失败。
+ * remove() 和 poll() 方法的区别仅在于队列为空时的行为：remove() 方法会抛出异常，而 poll() 方法则返回 null.
+ * </p>
+ * <p>
+ * element() 和 peek() 方法返回队列的头部元素，但不删除它
+ * </p>
+ * <p>
+ * Queue 接口没有定义阻塞队列方法，这些方法在并发编程中很常见。这些方法会等待元素(说明队列为空)出现或等待空间可用(说明队列已满)，它们定义在 java.util.concurrent.BlockingQueue 接口中，该接口继承自此接口。
+ * </p>
+ * <p>
+ * 队列的实现通常不允许插入空元素，尽管一些实现（如 LinkedList）不禁止插入空值。即使在允许插入的实现中，也不应将空值插入队列，因为空值也被 poll 方法用作特殊的返回值，以表示队列中没有元素（如果返回了null, 那究竟是没有这个元素, 还是这个元素就是null呢？这时就无法区分了）。
+ * </p>
+ * <p>
+ * 队列实现通常不定义基于元素的 equals 和 hashCode 方法版本，而是继承自 Object 类的基于身份(内存地址)的版本，因为对于 "具有相同元素但不同排序属性" 的队列，基于元素的相等性并不总是定义良好的
+ * </p>
+ *
  * @see java.util.Collection
  * @see LinkedList
  * @see PriorityQueue
@@ -147,6 +177,10 @@ public interface Queue<E> extends Collection<E> {
      * immediately without violating capacity restrictions, returning
      * {@code true} upon success and throwing an {@code IllegalStateException}
      * if no space is currently available.
+     *
+     * <p>
+     * 如果可以立即插入而不违反容量限制，则将指定元素插入此队列，成功时返回 true，如果当前没有可用空间，则抛出 IllegalStateException
+     * </p>
      *
      * @param e the element to add
      * @return {@code true} (as specified by {@link Collection#add})
@@ -168,6 +202,10 @@ public interface Queue<E> extends Collection<E> {
      * preferable to {@link #add}, which can fail to insert an element only
      * by throwing an exception.
      *
+     * <p>
+     * 如果可以立即插入而不违反容量限制，则将指定的元素插入此队列。在使用容量受限的队列时，这种方法通常比 add 更可取，add 只有在抛出异常时才会无法插入元素。
+     * </p>
+     *
      * @param e the element to add
      * @return {@code true} if the element was added to this queue, else
      *         {@code false}
@@ -185,14 +223,17 @@ public interface Queue<E> extends Collection<E> {
      * from {@link #poll poll} only in that it throws an exception if this
      * queue is empty.
      *
+     * 检索并移除此队列的头部。此方法与 poll 的区别仅在于，如果此队列为空，它会抛出异常
+     *
      * @return the head of this queue
      * @throws NoSuchElementException if this queue is empty
      */
     E remove();
 
     /**
-     * Retrieves and removes the head of this queue,
-     * or returns {@code null} if this queue is empty.
+     * Retrieves and removes the head of this queue, or returns {@code null} if this queue is empty.
+     *
+     * 检索并移除此队列的头部，如果此队列为空，则返回 null。
      *
      * @return the head of this queue, or {@code null} if this queue is empty
      */
@@ -203,14 +244,17 @@ public interface Queue<E> extends Collection<E> {
      * differs from {@link #peek peek} only in that it throws an exception
      * if this queue is empty.
      *
+     * 检索但不移除此队列的头部。此方法与 peek 的区别在于，如果此队列为空，它会抛出异常。
+     *
      * @return the head of this queue
      * @throws NoSuchElementException if this queue is empty
      */
     E element();
 
     /**
-     * Retrieves, but does not remove, the head of this queue,
-     * or returns {@code null} if this queue is empty.
+     * Retrieves, but does not remove, the head of this queue, or returns {@code null} if this queue is empty.
+     *
+     * 检索但不移除此队列的头部，如果此队列为空，则返回 null。
      *
      * @return the head of this queue, or {@code null} if this queue is empty
      */
