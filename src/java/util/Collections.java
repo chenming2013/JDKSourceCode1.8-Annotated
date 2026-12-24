@@ -3005,6 +3005,39 @@ public class Collections {
      * type, the returned collection permits insertion of null elements
      * whenever the backing collection does.
      *
+     * <p>
+     *     核心作用: 它让你在运行时也能强制检查集合元素的类型，而不仅仅依赖编译期的泛型检查。任何试图插入错误类型元素的操作，都会立即抛出 ClassCastException
+     * </p>
+     * <p>
+     * 返回指定集合的动态类型安全的视图。任何尝试插入错误类型的元素都会立即导致 ClassCastException
+     * </p>
+     * <p>
+     * 假设在生成动态类型安全视图之前，集合中不包含类型错误的元素，并且随后对集合的所有访问都是通过该视图进行的，那么可以保证集合中不会包含类型错误的元素
+     * </p>
+     * <p>
+     * 语言中的泛型机制提供了编译时（静态）类型检查，但通过未经检查的类型转换仍然可能绕过这一机制
+     * 通常这不是问题，因为编译器会对所有此类未检查的操作发出警告。然而，有时仅靠静态类型检查是不够的。例如，假设一个集合被传递给第三方库，并且必须确保库代码不会通过插入错误类型的元素来破坏集合。
+     * </p>
+     * <p>
+     * 动态类型安全视图的另一个用途是调试。假设程序因 ClassCastException 而失败，这表明一个类型错误的元素被放入了参数化集合。不幸的是，该异常可能在错误元素被插入后随时发生，因此它通常几乎不提供任何关于问题真实来源的信息。如果问题可以复现，可以通过临时修改程序，将集合包装为动态类型安全视图，快速确定其来源。例如，这个声明
+     * Collection<String> c = new HashSet<>();
+     * 可能会暂时被这个替代：
+     * Collection<String> c = Collections. checkedCollection(new HashSet<>(), String.class);
+     * </p>
+     * <p>
+     * 再次运行程序将在将输入错误类型的元素插入集合时导致程序失败，从而清楚地标识问题的来源。一旦问题得到修复，修改过的声明可以恢复到原来的状态
+     * </p>
+     * <p>
+     * 返回的集合不会将 hashCode 和 equals 操作传递给后端集合，而是依赖于 Object 的 equals 和 hashCode 方法
+     * 这是必要的，以便在支持集合是集合或列表的情况下，保持这些操作的契约
+     * </p>
+     * <p>
+     * 如果指定的集合是可序列化的，则返回的集合将是可序列化的。
+     * </p>
+     * <p>
+     * 由于 null 被认为是任何引用类型的值，因此只要支持集合允许，返回的集合也允许插入 null 元素。
+     * </p>
+     *
      * @param <E> the class of the objects in the collection
      * @param c the collection for which a dynamically typesafe view is to be
      *          returned
@@ -5521,6 +5554,8 @@ public class Collections {
     }
 
     /**
+     * 把一个 Deque（双端队列） 包装成一个 LIFO（后进先出）的 Queue 视图——也就是用 Queue 的接口，干 Stack 的事。
+     * 核心原理：Queue 的方法映射到 Deque 的头部
      * @serial include
      */
     static class AsLIFOQueue<E> extends AbstractQueue<E>
