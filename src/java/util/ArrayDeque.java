@@ -366,7 +366,7 @@ public class ArrayDeque<E> extends AbstractCollection<E>
      */
     public boolean removeFirstOccurrence(Object o) {
         if (o == null)
-            return false;
+            return false; // 这里之所以能直接返回false,是因为这个实现中不允许添加null元素
         int mask = elements.length - 1;
         int i = head;
         Object x;

@@ -246,6 +246,10 @@ public interface Deque<E> extends Queue<E> {
      * available.  When using a capacity-restricted deque, it is generally
      * preferable to use method {@link #offerFirst}.
      *
+     * <p>
+     * 如果可以立即在不违反容量限制的情况下进行，将指定元素插入此双端队列的前端，如果当前没有可用空间，则抛出 IllegalStateException。在使用容量受限的双端队列时，通常更可取使用方法 offerFirst
+     * </p>
+     *
      * @param e the element to add
      * @throws IllegalStateException if the element cannot be added at this
      *         time due to capacity restrictions
@@ -267,6 +271,13 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #add}.
      *
+     * <p>
+     * 如果可以立即在不违反容量限制的情况下进行，将指定元素插入此双端队列的末尾，如果当前没有可用空间，则抛出 IllegalStateException。在使用容量受限的双端队列时，通常更可取使用方法 offerLast
+     * </p>
+     * <p>
+     * 这种方法等同于add
+     * </p>
+     *
      * @param e the element to add
      * @throws IllegalStateException if the element cannot be added at this
      *         time due to capacity restrictions
@@ -284,6 +295,10 @@ public interface Deque<E> extends Queue<E> {
      * violate capacity restrictions.  When using a capacity-restricted deque,
      * this method is generally preferable to the {@link #addFirst} method,
      * which can fail to insert an element only by throwing an exception.
+     *
+     * <p>
+     * 将指定的元素插入到该双端队列的前端，除非这会违反容量限制。使用容量受限的双端队列时，该方法通常优于 addFirst 方法，后者在插入元素失败时只能通过抛出异常来表现。
+     * </p>
      *
      * @param e the element to add
      * @return {@code true} if the element was added to this deque, else
@@ -303,6 +318,10 @@ public interface Deque<E> extends Queue<E> {
      * this method is generally preferable to the {@link #addLast} method,
      * which can fail to insert an element only by throwing an exception.
      *
+     * <p>
+     * 将指定的元素插入到此双端队列的末尾，除非这会违反容量限制。在使用有容量限制的双端队列时，此方法通常比 addLast 方法更可取，因为 addLast 方法只能通过抛出异常来插入元素失败。
+     * </p>
+     *
      * @param e the element to add
      * @return {@code true} if the element was added to this deque, else
      *         {@code false}
@@ -316,6 +335,8 @@ public interface Deque<E> extends Queue<E> {
     boolean offerLast(E e);
 
     /**
+     * 检索并移除此双端队列的队头(队列的前端)元素。此方法与 pollFirst 的区别在于，如果此双端队列为空，它会抛出异常。
+     * 
      * Retrieves and removes the first element of this deque.  This method
      * differs from {@link #pollFirst pollFirst} only in that it throws an
      * exception if this deque is empty.
@@ -330,6 +351,8 @@ public interface Deque<E> extends Queue<E> {
      * differs from {@link #pollLast pollLast} only in that it throws an
      * exception if this deque is empty.
      *
+     * 检索并移除此双端队列的最后一个元素(队尾)。此方法与 pollLast 的唯一区别在于，如果此双端队列为空，它会抛出异常。
+     * 
      * @return the tail of this deque
      * @throws NoSuchElementException if this deque is empty
      */
@@ -339,6 +362,8 @@ public interface Deque<E> extends Queue<E> {
      * Retrieves and removes the first element of this deque,
      * or returns {@code null} if this deque is empty.
      *
+     * 检索并移除此双端队列的第一个元素(队头元素)，如果此双端队列为空则返回 null。
+     * 
      * @return the head of this deque, or {@code null} if this deque is empty
      */
     E pollFirst();
@@ -347,6 +372,8 @@ public interface Deque<E> extends Queue<E> {
      * Retrieves and removes the last element of this deque,
      * or returns {@code null} if this deque is empty.
      *
+     * 检索并移除此双端队列的最后一个元素，如果该双端队列为空则返回 null。
+     * 
      * @return the tail of this deque, or {@code null} if this deque is empty
      */
     E pollLast();
@@ -357,6 +384,8 @@ public interface Deque<E> extends Queue<E> {
      * This method differs from {@link #peekFirst peekFirst} only in that it
      * throws an exception if this deque is empty.
      *
+     * 检索但不移除此双端队列的第一个元素。此方法与 peekFirst 的唯一区别在于，如果此双端队列为空，它会抛出异常
+     * 
      * @return the head of this deque
      * @throws NoSuchElementException if this deque is empty
      */
@@ -367,6 +396,8 @@ public interface Deque<E> extends Queue<E> {
      * This method differs from {@link #peekLast peekLast} only in that it
      * throws an exception if this deque is empty.
      *
+     * 检索但不移除此双端队列的最后一个元素。此方法与 peekLast 的区别仅在于，如果此双端队列为空，它会抛出异常。
+     * 
      * @return the tail of this deque
      * @throws NoSuchElementException if this deque is empty
      */
@@ -376,6 +407,8 @@ public interface Deque<E> extends Queue<E> {
      * Retrieves, but does not remove, the first element of this deque,
      * or returns {@code null} if this deque is empty.
      *
+     * 检索但不移除此双端队列的第一个元素，如果此双端队列为空则返回 null。
+     * 
      * @return the head of this deque, or {@code null} if this deque is empty
      */
     E peekFirst();
@@ -384,6 +417,8 @@ public interface Deque<E> extends Queue<E> {
      * Retrieves, but does not remove, the last element of this deque,
      * or returns {@code null} if this deque is empty.
      *
+     * 检索但不移除此双端队列的最后一个元素，如果此双端队列为空则返回 null。
+     * 
      * @return the tail of this deque, or {@code null} if this deque is empty
      */
     E peekLast();
@@ -397,6 +432,8 @@ public interface Deque<E> extends Queue<E> {
      * Returns {@code true} if this deque contained the specified element
      * (or equivalently, if this deque changed as a result of the call).
      *
+     * 从此双端队列中移除指定元素的第一次出现。如果双端队列不包含该元素，则保持不变。更准确地说，移除第一个元素 e，使得 (o==null ? e==null : o.equals(e))（如果存在这样的元素）。如果此双端队列包含指定元素（或者等价地，如果此双端队列因调用而发生了变化），则返回 true。
+     * 
      * @param o element to be removed from this deque, if present
      * @return {@code true} if an element was removed as a result of this call
      * @throws ClassCastException if the class of the specified element
@@ -417,6 +454,8 @@ public interface Deque<E> extends Queue<E> {
      * Returns {@code true} if this deque contained the specified element
      * (or equivalently, if this deque changed as a result of the call).
      *
+     * 从此双端队列中移除指定元素的最后一次出现。如果双端队列不包含该元素，则保持不变。更正式地说，移除最后一个满足 (o==null ? e==null : o.equals(e)) 的元素 e（如果存在这样的元素）。如果此双端队列包含指定元素（或等价地，如果此双端队列因调用而发生变化），则返回 true。
+     * 
      * @param o element to be removed from this deque, if present
      * @return {@code true} if an element was removed as a result of this call
      * @throws ClassCastException if the class of the specified element
@@ -441,6 +480,13 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #addLast}.
      *
+     * <p>
+     * 如果可以立即在不违反容量限制的情况下进行操作，则将指定的元素插入由此双端队列表示的队列（换句话说，插入到此双端队列的尾部），操作成功时返回 true，如果当前没有可用空间则抛出 IllegalStateException。在使用容量受限的双端队列时，通常更建议使用 offer。
+     * </p>
+     * <p>
+     * 这方法相当于 addLast。
+     * </p>
+     * 
      * @param e the element to add
      * @return {@code true} (as specified by {@link Collection#add})
      * @throws IllegalStateException if the element cannot be added at this
@@ -465,6 +511,13 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #offerLast}.
      *
+     * <p>
+     * 如果可以立即在不违反容量限制的情况下进行操作，则将指定的元素插入由此双端队列表示的队列（换句话说，插入到该双端队列的尾部），成功时返回 true，如果当前没有可用空间则返回 false。在使用容量受限的双端队列时，这种方法通常优于 add 方法，add 方法只能通过抛出异常来插入元素失败。
+     * </p>
+     * <p>
+     * 这方法等同于 offerLast
+     * </p>
+     * 
      * @param e the element to add
      * @return {@code true} if the element was added to this deque, else
      *         {@code false}
@@ -485,6 +538,9 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #removeFirst()}.
      *
+     * 检索并移除此双端队列的队首元素（换句话说，移除此双端队列的第一个元素）。此方法与 poll 的区别在于，如果此双端队列为空，它会抛出异常。
+     * 这方法相当于 removeFirst()。
+     * 
      * @return the head of the queue represented by this deque
      * @throws NoSuchElementException if this deque is empty
      */
@@ -497,6 +553,9 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #pollFirst()}.
      *
+     * 检索并移除此双端队列表示的队列头（换句话说，移除此双端队列的第一个元素），如果此双端队列为空，则返回 null。
+     * 这方法相当于 pollFirst()。
+     * 
      * @return the first element of this deque, or {@code null} if
      *         this deque is empty
      */
@@ -510,6 +569,9 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #getFirst()}.
      *
+     * 检索但不移除此双端队列表示的队列头（换句话说，即此双端队列的第一个元素）。此方法与 peek 的区别在于，如果此双端队列为空，它会抛出异常。
+     * 这方法相当于 getFirst()。
+     * 
      * @return the head of the queue represented by this deque
      * @throws NoSuchElementException if this deque is empty
      */
@@ -521,6 +583,9 @@ public interface Deque<E> extends Queue<E> {
      * returns {@code null} if this deque is empty.
      *
      * <p>This method is equivalent to {@link #peekFirst()}.
+     * 
+     * 检索但不移除此双端队列表示的队列头（换句话说，此双端队列的第一个元素），如果此双端队列为空，则返回 null。
+     * 这方法相当于 peekFirst()
      *
      * @return the head of the queue represented by this deque, or
      *         {@code null} if this deque is empty
@@ -538,6 +603,13 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #addFirst}.
      *
+     * <p>
+     * 如果可以立即在不违反容量限制的情况下进行，将一个元素推入由此双端队列表示的栈（换句话说，推入此双端队列的头部），如果当前没有可用空间，则抛出 IllegalStateException。
+     * </p>
+     * <p>
+     * 你可能有些疑问,为什么是添加到头部,你这样想一下,如果我们不把这个队列看成是双端队列, 就当做简简单单的队列, 那么出队就只能在队头, 而如果要把这个队列当做Stack来使用, 那入栈就只能在队头了
+     * </p>
+     * 
      * @param e the element to push
      * @throws IllegalStateException if the element cannot be added at this
      *         time due to capacity restrictions
@@ -556,6 +628,8 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #removeFirst()}.
      *
+     * 从由此双端队列表示的堆栈中弹出一个元素。换句话说，移除并返回此双端队列的第一个元素。
+     * 
      * @return the element at the front of this deque (which is the top
      *         of the stack represented by this deque)
      * @throws NoSuchElementException if this deque is empty
@@ -576,6 +650,9 @@ public interface Deque<E> extends Queue<E> {
      *
      * <p>This method is equivalent to {@link #removeFirstOccurrence(Object)}.
      *
+     * 从此双端队列中移除指定元素的第一次出现。如果双端队列不包含该元素，则保持不变。更准确地说，移除第一个元素 e，使得 (o==null ? e==null : o.equals(e))（如果存在这样的元素）。如果此双端队列包含指定元素（或者等价地，如果此双端队列因调用而发生了变化），则返回 true。
+     * 这个方法等价于 removeFirstOccurrence(Object)
+     * 
      * @param o element to be removed from this deque, if present
      * @return {@code true} if an element was removed as a result of this call
      * @throws ClassCastException if the class of the specified element
@@ -593,6 +670,8 @@ public interface Deque<E> extends Queue<E> {
      * at least one element {@code e} such that
      * <tt>(o==null&nbsp;?&nbsp;e==null&nbsp;:&nbsp;o.equals(e))</tt>.
      *
+     * 如果此双端队列包含指定的元素，则返回 true。更正式地说，当且仅当此双端队列包含至少一个元素 e，使得 (o==null ? e==null : o.equals(e)) 时，才返回 true。
+     * 
      * @param o element whose presence in this deque is to be tested
      * @return {@code true} if this deque contains the specified element
      * @throws ClassCastException if the type of the specified element
@@ -607,6 +686,8 @@ public interface Deque<E> extends Queue<E> {
     /**
      * Returns the number of elements in this deque.
      *
+     * 双端队列中已经存储元素的数量
+     * 
      * @return the number of elements in this deque
      */
     public int size();
@@ -615,6 +696,8 @@ public interface Deque<E> extends Queue<E> {
      * Returns an iterator over the elements in this deque in proper sequence.
      * The elements will be returned in order from first (head) to last (tail).
      *
+     * 返回一个按正确顺序遍历此双端队列中元素的迭代器。元素将按照从第一个（头部）到最后一个（尾部）的顺序返回。
+     * 
      * @return an iterator over the elements in this deque in proper sequence
      */
     Iterator<E> iterator();
@@ -624,6 +707,8 @@ public interface Deque<E> extends Queue<E> {
      * sequential order.  The elements will be returned in order from
      * last (tail) to first (head).
      *
+     * 返回一个迭代器，用于按相反的顺序遍历此双端队列中的元素。元素将按照从最后（尾）到最前（头）的顺序返回。
+     * 
      * @return an iterator over the elements in this deque in reverse
      * sequence
      */
