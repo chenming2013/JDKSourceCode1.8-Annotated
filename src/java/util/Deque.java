@@ -185,6 +185,54 @@ package java.util;
  * href="{@docRoot}/../technotes/guides/collections/index.html"> Java Collections
  * Framework</a>.
  *
+ * <P>
+ * 一种线性集合，支持在两端插入和移除元素。deque 是 "double ended queue"（双端队列）的缩写，通常发音为 "deck"。
+ * 大多数双端队列实现对其可以包含的元素数量没有固定限制，但此接口既支持容量受限的双端队列，也支持没有固定大小限制的双端队列。
+ * </P>
+ * <p>
+ * 此接口定义了访问双端队列两端元素的方法。提供了插入、删除和检查元素的方法。这些方法中的每一种都有两种形式：一种在操作失败时抛出异常，另一种返回一个特殊值（根据操作的不同为 null 或 false）。后一种插入操作形式专门设计用于有容量限制的双端队列实现；在大多数实现中，插入操作不会失败(因为一般都会动态扩容)。
+ * </p>
+ * <p>
+ * 上述十二种方法总结如下表:
+ *              First Element(Head)             Last Element(Tail)
+ *              Throws          Special         Throws          Special
+ *              exception       value           exception       value
+ *  Insert      addFirst(e)     offerFirst(e)   addLast(e)      offerLast(e)
+ *  Remove      removeFirst()   pollFirst()     removeLast()    pollLast()
+ *  Examine     getFirst()      peekFirst()     getLast()       peekLast()
+ * </p>
+ * <p>
+ * 此接口扩展了 Queue 接口。当双端队列作为队列使用时，会产生 FIFO（先进先出）行为。元素被添加到双端队列的末尾，并从开头移除。从 Queue 接口继承的方法与 Deque 方法完全等效，如下表所示：
+ *  Queue Method Equivalent Deque Method
+ *  add(e)                  addLast(e)
+ *  offer(e)                offerLast()
+ *  remove()                removeFirst()
+ *  poll()                  pollFirst()
+ *  element()               getFirst()
+ *  peek()                  peekFirst()
+ * </p>
+ * <p>
+ * 双端队列也可以用作后进先出（LIFO）栈。应优先使用此接口，而不是使用传统的 Stack 类。当双端队列用作栈时，元素从双端队列的开头入栈和出栈。栈方法与下表所示的双端队列方法完全等效：
+ *  Stack Method Equivalent Deque Method
+ *  push(e)                 addFirst(e)
+ *  pop()                   removeFirst()
+ *  peek()                  peekFirst()
+ * 请注意，当双端队列用作队列或栈时，peek 方法同样有效: 在任何情况下，元素都是从双端队列的开头取出。
+ * </p>
+ * <p>
+ * 此接口提供两种方法来移除内部元素，removeFirstOccurrence 和 removeLastOccurrence。
+ * </p>
+ * <p>
+ * 与 List 接口不同，该接口不提供对元素的索引访问支持。
+ * </p>
+ * <p>
+ * 虽然双端队列的实现并不严格要求禁止插入空元素，但强烈建议这样做.任何允许空元素的双端队列实现的用户都被强烈建议不要利用插入空元素的能力.这是因为 null 被各种方法用作特殊返回值，以表示双端队列为空
+ * </p>
+ * <p>
+ * Deque 的实现通常不定义基于元素的 equals 和 hashCode 方法版本，而是继承自 Object 类的基于身份(地址)的版本。
+ * 即: 如果要比较两个Deque是不是相等，比较的是两个Deque的地址是不是相同(默认Object的equals方式)
+ * </p>
+ *
  * @author Doug Lea
  * @author Josh Bloch
  * @since  1.6
