@@ -1002,6 +1002,13 @@ public class LinkedList<E>
      * than risking arbitrary, non-deterministic behavior at an undetermined
      * time in the future.
      *
+     * <p>
+     * 返回此列表中元素的列表迭代器（按正确顺序），从列表中指定的位置开始。遵守 List 的一般约定。listIterator(int)。
+     * </p>
+     * <p>
+     *
+     * </p>
+     *
      * @param index index of the first element to be returned from the
      *              list-iterator (by a call to {@code next})
      * @return a ListIterator of the elements in this list (in proper
@@ -1197,15 +1204,23 @@ public class LinkedList<E>
     }
 
     /**
-     * Returns an array containing all of the elements in this list
-     * in proper sequence (from first to last element).
+     * Returns an array containing all of the elements in this list in proper sequence (from first to last element).
      * <p>
      * <p>The returned array will be "safe" in that no references to it are
      * maintained by this list.  (In other words, this method must allocate
      * a new array).  The caller is thus free to modify the returned array.
      * <p>
-     * <p>This method acts as bridge between array-based and collection-based
-     * APIs.
+     * <p>This method acts as bridge between array-based and collection-based APIs.
+     *
+     * <p>
+     * 返回一个数组，包含此列表中的所有元素，按正确顺序（从第一个到最后一个元素）。
+     * </p>
+     * <p>
+     * 返回的数组将是“安全的”，因为此列表不会保留对它的任何引用。（换句话说，此方法必须分配一个新数组）。因此，调用者可以自由修改返回的数组
+     * </p>
+     * <p>
+     * 这种方法充当基于数组的 API 和基于集合的 API 之间的桥梁。
+     * </p>
      *
      * @return an array containing all of the elements in this list
      * in proper sequence
@@ -1246,6 +1261,21 @@ public class LinkedList<E>
      * <p>
      * Note that {@code toArray(new Object[0])} is identical in function to
      * {@code toArray()}.
+     *
+     * <p>
+     * 返回一个数组，其中包含此列表中的所有元素，顺序正确（从第一个元素到最后一个元素）；返回数组的运行时类型为指定数组的类型。如果列表可以放入指定数组中，则返回该数组。否则，将分配一个新的数组，其运行时类型为指定数组的类型，并且大小为此列表的大小。
+     * </p>
+     * <p>
+     * 如果列表适合指定的数组并且有多余空间（即数组的元素比列表多），列表末尾后紧接的数组元素将被设置为 null。（仅当调用者知道列表不包含任何 null 元素时，这在确定列表长度时才有用。）
+     * </p>
+     * <p>
+     * 像 toArray() 方法一样，这个方法在基于数组的 API 和基于集合的 API 之间起桥梁作用。此外，这个方法允许精确控制输出数组的运行时类型，并且在某些情况下，可以用来节省分配成本。
+     * </p>
+     * <p>
+     * 假设 x 是一个已知只包含字符串的列表。以下代码可用于将该列表转储到新分配的字符串数组中:
+     *  String[] y = x. toArray(new String[0]);
+     * 注意，toArray(new Object[0]) 的功能与 toArray() 相同
+     * </p>
      *
      * @param a the array into which the elements of the list are to
      *          be stored, if it is big enough; otherwise, a new array of the
